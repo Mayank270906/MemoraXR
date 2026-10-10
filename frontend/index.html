@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MemoraXR — Astronomy & Biology 3D WebXR Memory Palaces</title>
+  <meta name="description" content="Master Astronomy, Biology, and sciences through immersive 3D WebXR spatial memory palaces and SM-2 spaced repetition.">
+
+  <!-- Google Fonts: Outfit & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- A-Frame WebXR Library -->
+  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+  <!-- A-Frame Extras: animation-mixer for GLTF model animations -->
+  <script src="https://cdn.jsdelivr.net/gh/c-frame/aframe-extras@7.4.0/dist/aframe-extras.min.js"></script>
+
+  <!-- MemoraXR Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Global Application Navigation Bar -->
+  <nav id="main-navbar" class="navbar" style="display: none;">
+    <div class="nav-brand" data-navigate="dashboard">
+      <div class="nav-brand-icon">M</div>
+      <span>MemoraXR</span>
+    </div>
+
+    <ul class="nav-links">
+      <li><a class="nav-link" data-navigate="dashboard">Dashboard</a></li>
+      <li><a class="nav-link" data-navigate="palaces">3D Rooms</a></li>
+      <li><a class="nav-link" data-navigate="scene">3D Palace</a></li>
+      <li><a class="nav-link" data-navigate="flashcards">🗂️ Flashcards (SM-2)</a></li>
+      <li><a class="nav-link" data-navigate="quiz">🧠 Active Tests</a></li>
+      <li><a class="nav-link" data-navigate="progress">Telemetry</a></li>
+    </ul>
+
+    <div class="nav-user-actions">
+      <button id="btn-nav-create-room" class="btn btn-primary btn-sm">➕ New Room</button>
+      <div id="nav-user-badge" class="user-badge" style="display: none;">
+        <img id="nav-user-avatar" class="user-avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150" alt="Avatar">
+        <span id="nav-user-name" style="font-size: 0.85rem; font-weight: 600;">Mayank Dixit</span>
+      </div>
+      <button id="btn-logout" class="btn btn-secondary btn-sm">Sign Out</button>
+    </div>
+  </nav>
+
+  <main class="main-content">
+
+    <!-- ========================================== -->
+    <!-- 1. SCREEN: AUTHENTICATION (Login / Register) -->
+    <!-- ========================================== -->
+    <section id="screen-auth" class="screen-view active">
+      <div class="auth-wrapper">
+        <div class="auth-card">
+          <div style="text-align: center; margin-bottom: 2rem;">
+            <div class="nav-brand-icon" style="margin: 0 auto 1rem auto; width: 48px; height: 48px; font-size: 1.6rem;">M</div>
+            <h1 style="font-size: 2rem; margin-bottom: 0.35rem;">MemoraXR</h1>
+            <p style="color: var(--text-secondary); font-size: 0.95rem;">Astronomy & Biology Spatial Memory Palaces</p>
+          </div>
+
+          <div class="auth-tabs">
+            <div id="tab-login" class="auth-tab active">Sign In</div>
+            <div id="tab-register" class="auth-tab">Create Account</div>
+          </div>
+
+          <!-- Login Form -->
+          <form id="form-login">
+            <div class="form-group">
+              <label class="form-label" for="login-email">Email Address</label>
+              <input type="email" id="login-email" class="form-input" placeholder="user@memoraxr.local" value="mayank@memoraxr.local" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="login-password">Password</label>
+              <input type="password" id="login-password" class="form-input" placeholder="••••••••" value="demo12345" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">Sign In</button>
+          </form>
+
+          <!-- Register Form -->
+          <form id="form-register" style="display: none;">
+            <div class="form-group">
+              <label class="form-label" for="reg-name">Full Name</label>
+              <input type="text" id="reg-name" class="form-input" placeholder="Mayank Dixit" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="reg-email">Email Address</label>
+              <input type="email" id="reg-email" class="form-input" placeholder="mayank@domain.com" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="reg-password">Password</label>
+              <input type="password" id="reg-password" class="form-input" placeholder="Min 6 characters" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="reg-confirm-password">Confirm Password</label>
+              <input type="password" id="reg-confirm-password" class="form-input" placeholder="Confirm password" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">Create Account</button>
+          </form>
+
+          <div style="margin-top: 1.5rem; text-align: center; border-top: 1px solid var(--border-subtle); padding-top: 1.25rem;">
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.75rem;">Instant Exploration Mode</p>
+            <button id="btn-demo-login" class="btn btn-secondary btn-sm" style="width: 100%;">⚡ Enter as Demo Scientist</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 2. SCREEN: DASHBOARD -->
+    <!-- ========================================== -->
+    <section id="screen-dashboard" class="screen-view">
+      <div class="dashboard-hero">
+        <h1 class="hero-greeting">Welcome back, <span id="dash-user-name" style="background: var(--accent-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Mayank</span> 👋</h1>
+        <p class="hero-subtitle">Step inside high-fidelity 3D spatial rooms to master Astronomy & Biology through the ancient Method of Loci and SM-2 spaced repetition.</p>
+      </div>
+
+      <!-- Quick Metrics Grid -->
+      <div class="stats-grid">
+        <div class="glass-card stat-card">
+          <div class="stat-icon indigo">🔔</div>
+          <div>
+            <div class="stat-value" id="dash-due-count">2</div>
+            <div class="stat-label">Reviews Due Today</div>
+          </div>
+        </div>
+
+        <div class="glass-card stat-card">
+          <div class="stat-icon cyan">🏆</div>
+          <div>
+            <div class="stat-value" id="dash-mastered-count">6</div>
+            <div class="stat-label">Concepts Mastered</div>
+          </div>
+        </div>
+
+        <div class="glass-card stat-card">
+          <div class="stat-icon amber">🔥</div>
+          <div>
+            <div class="stat-value" id="dash-streak-count">5 Days</div>
+            <div class="stat-label">Current Recall Streak</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Memory Palaces Section -->
+      <div class="section-header" style="margin-top: 2.5rem;">
+        <div>
+          <h2>🏛️ Spatial 3D Memory Rooms</h2>
+          <p style="color: var(--text-secondary); font-size: 0.95rem;">Select an immersive room or create your own custom 3D environment.</p>
+        </div>
+        <div style="display: flex; gap: 0.75rem;">
+          <button id="btn-create-room" class="btn btn-secondary btn-sm">➕ Create New Room</button>
+          <button class="btn btn-outline-cyan btn-sm" data-navigate="scene">🚀 Open 3D Palace</button>
+        </div>
+      </div>
+
+      <div id="dash-palaces-grid" class="palaces-grid">
+        <!-- Dynamically Populated by App.js -->
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 3. SCREEN: PALACES DIRECTORY -->
+    <!-- ========================================== -->
+    <section id="screen-palaces" class="screen-view">
+      <div class="section-header">
+        <div>
+          <h1>Memory Rooms & 3D Palaces</h1>
+          <p style="color: var(--text-secondary);">Browse, enter, or build custom spatial environments with anchored 3D models.</p>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="document.getElementById('modal-create-room').classList.add('active')">➕ Create New Room</button>
+      </div>
+
+      <div id="palaces-list-grid" class="palaces-grid" style="margin-top: 2rem;">
+        <!-- Populated via API -->
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 4. SCREEN: 3D MEMORY PALACE (A-Frame Dynamic Scene) -->
+    <!-- ========================================== -->
+    <section id="screen-scene" class="screen-view">
+      
+      <div class="scene-container">
+
+        <!-- Top Controls Overlay -->
+        <div class="scene-toolbar">
+          <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+            <button class="btn btn-secondary btn-sm" data-navigate="dashboard">← Dashboard</button>
+            
+            <!-- Dynamic Room Switcher Buttons -->
+            <div id="scene-room-buttons" style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
+              <!-- Populated by App.js -->
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+            <span id="active-room-title" style="font-weight: 700; font-size: 0.88rem; color: var(--accent-secondary);">Astronomy & Deep Space Observatory</span>
+            
+            <!-- Quick Locus Jump Dropdown -->
+            <select id="locus-quick-jump" class="form-select btn-sm" style="width: auto; background: var(--bg-glass-heavy);">
+              <option value="">📍 Jump to 3D Specimen...</option>
+            </select>
+
+            <button id="btn-start-walkthrough" class="btn btn-primary btn-sm">🚶 Tour Loci</button>
+            <button id="btn-add-concept" class="btn btn-outline-cyan btn-sm">➕ Add 3D Model & Fact</button>
+            <button id="btn-add-decor" class="btn btn-outline-cyan btn-sm">🎨 Add Decoration</button>
+            <button id="btn-edit-mode" class="btn btn-outline-cyan btn-sm">✏️ Edit Mode</button>
+          </div>
+        </div>
+
+        <!-- Walkthrough Floating Bar (shown in tour mode) -->
+        <div id="walkthrough-bar" class="walkthrough-bar" style="display: none;">
+          <button id="wt-prev" class="btn btn-secondary btn-sm">◀ Prev</button>
+          <span id="walkthrough-step-label" style="font-weight: 600; font-size: 0.9rem;">Locus 1 of 5</span>
+          <button id="wt-quiz" class="btn btn-outline-cyan btn-sm">🧠 Test Recall</button>
+          <button id="wt-next" class="btn btn-primary btn-sm">Next ▶</button>
+          <button id="wt-close" class="btn btn-secondary btn-sm" style="border-radius: 50%; width: 28px; height: 28px; padding: 0;">✕</button>
+        </div>
+
+        <!-- Controls Helper Toast -->
+        <div class="hud-controls-helper">
+          ⌨️ <strong>WASD</strong>: Move | 🖱️ <strong>Mouse</strong>: Look around | 🎯 <strong>Click 3D Models</strong> to inspect scientific facts
+        </div>
+
+        <!-- Interactive Concept HUD Overlay -->
+        <div id="scene-hud" class="scene-hud-overlay">
+          <div class="hud-header">
+            <div>
+              <div style="display: flex; gap: 0.5rem; align-items: center;">
+                <span id="hud-locus" class="hud-locus-badge">Locus: ENTRANCE</span>
+                <span id="hud-model-tag" class="tag-badge cyan" style="font-size: 0.72rem;">3D Model</span>
+              </div>
+              <h3 id="hud-title" class="hud-title" style="margin-top: 0.35rem;">The Sun: Nuclear Fusion</h3>
+            </div>
+            <button id="hud-close-btn" class="btn btn-secondary btn-sm" style="border-radius: 50%; width: 28px; height: 28px; padding: 0;">✕</button>
+          </div>
+          <div id="hud-mnemonic" class="hud-mnemonic">Mnemonic: "The 15-Million-Kelvin Hydrogen Reactor"</div>
+          <p id="hud-description" class="hud-description">Scientific fact description loading...</p>
+          <p id="hud-notes" style="font-size: 0.85rem; color: var(--accent-secondary); margin-bottom: 1rem;"></p>
+          <div style="display: flex; gap: 0.75rem; justify-content: flex-end;">
+            <button id="hud-test-recall-btn" class="btn btn-primary btn-sm">⚡ Test Active Recall</button>
+          </div>
+        </div>
+
+        <!-- A-Frame 3D Spatial Scene -->
+        <!-- raycaster targets .clickable-hotspot which is on the invisible box colliders -->
+        <a-scene
+          embedded
+          cursor="rayOrigin: mouse"
+          raycaster="objects: .clickable-hotspot; far: 30"
+          renderer="antialias: true; colorManagement: true; physicallyCorrectLights: true"
+        >
+          <!-- Sky (mostly hidden inside the enclosed room) -->
+          <a-sky color="#1A1208"></a-sky>
+
+          <!-- Base scene lights (palace.js _buildRoom adds per-room lights) -->
+          <a-light type="ambient" color="#FFF5E0" intensity="0.5"></a-light>
+          <a-light type="directional" color="#FFF8F0" intensity="0.4" position="0 6 4"></a-light>
+
+          <!-- Camera Rig with Desktop WASD + Mouse Look Controls -->
+          <a-entity id="camera-rig" position="0 1.6 5.5">
+            <a-camera look-controls="pointerLockEnabled: false" wasd-controls="acceleration: 20">
+              <!-- Cursor crosshair — visible on hover for clickable hotspots -->
+              <a-cursor
+                color="#8B6B4A"
+                scale="0.9 0.9 0.9"
+                opacity="0.8"
+                raycaster="objects: .clickable-hotspot; far: 30"
+              ></a-cursor>
+            </a-camera>
+          </a-entity>
+
+          <!-- ================================================================= -->
+          <!-- 🏠 ROOM ARCHITECTURE — built dynamically by palace.js _buildRoom() -->
+          <!-- ================================================================= -->
+          <a-entity id="room-architecture">
+            <!-- Populated dynamically: floor, walls, ceiling, lights, doorways -->
+          </a-entity>
+
+          <!-- ================================================================= -->
+          <!-- 🪑 3D MODEL HOTSPOTS CONTAINER                                    -->
+          <!-- ================================================================= -->
+          <a-entity id="hotspots-container">
+            <!-- Populated dynamically by Hotspots.renderHotspots() -->
+          </a-entity>
+
+          <!-- ================================================================= -->
+          <!-- 🎨 DECORATIONS CONTAINER                                          -->
+          <!-- ================================================================= -->
+          <a-entity id="decorations-container">
+            <!-- Populated dynamically by Decorations.renderAll() -->
+          </a-entity>
+
+        </a-scene>
+
+        <!-- ════════════════════════════════════════════════════ -->
+        <!-- ✏️ EDIT MODE PANEL                                  -->
+        <!-- ════════════════════════════════════════════════════ -->
+        <div id="edit-panel" class="edit-panel">
+          <div class="edit-panel-header">
+            <span class="edit-panel-title">✏️ Edit Mode</span>
+            <button class="btn btn-secondary btn-sm" onclick="EditMode.toggle()">✕ Close</button>
+          </div>
+
+          <div id="edit-no-selection" style="text-align:center; padding: 1.5rem 0; color: var(--text-muted);">
+            <div style="font-size:2rem; margin-bottom:0.5rem;">👆</div>
+            <p>Click any 3D model or decoration in the scene to select it for editing.</p>
+          </div>
+
+          <!-- Model Controls (shown when 3D model is selected) -->
+          <div id="edit-controls" style="display:none;">
+            <div class="edit-field-group">
+              <label class="edit-label">Selected Model</label>
+              <div id="edit-concept-title" class="edit-value-display"></div>
+            </div>
+
+            <!-- Scale Control -->
+            <div class="edit-field-group">
+              <label class="edit-label">Scale (uniform)</label>
+              <div style="display:flex; gap:0.5rem; align-items:center;">
+                <input
+                  id="edit-scale-input"
+                  type="number"
+                  step="0.0001"
+                  min="0.00001"
+                  class="form-input"
+                  style="flex:1;"
+                  oninput="EditMode.applyScale(this.value)"
+                />
+                <span id="edit-scale-display" class="edit-value-display" style="width:auto; min-width:80px;">0.001</span>
+              </div>
+              <input
+                type="range"
+                min="0.0001"
+                max="5"
+                step="0.0001"
+                id="edit-scale-slider"
+                style="width:100%; margin-top:0.4rem; accent-color: var(--accent-primary);"
+                oninput="document.getElementById('edit-scale-input').value=this.value; EditMode.applyScale(this.value)"
+              />
+            </div>
+
+            <!-- Position Controls -->
+            <div class="edit-field-group">
+              <label class="edit-label">Position</label>
+              <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:0.4rem;">
+                <div>
+                  <label style="font-size:0.72rem; color:var(--text-muted);">X</label>
+                  <input id="edit-pos-x" type="number" step="0.5" class="form-input" style="padding:0.3rem 0.5rem;" />
+                </div>
+                <div>
+                  <label style="font-size:0.72rem; color:var(--text-muted);">Y</label>
+                  <input id="edit-pos-y" type="number" step="0.1" class="form-input" style="padding:0.3rem 0.5rem;" />
+                </div>
+                <div>
+                  <label style="font-size:0.72rem; color:var(--text-muted);">Z</label>
+                  <input id="edit-pos-z" type="number" step="0.5" class="form-input" style="padding:0.3rem 0.5rem;" />
+                </div>
+              </div>
+              <button class="btn btn-secondary btn-sm" style="width:100%; margin-top:0.5rem;" onclick="EditMode.applyPosition()">📍 Apply Position</button>
+            </div>
+
+            <!-- Actions -->
+            <div class="edit-field-group" style="margin-top:1rem;">
+              <button class="btn btn-danger btn-sm" style="width:100%;" onclick="EditMode.removeConcept()">🗑️ Remove from Room</button>
+            </div>
+          </div>
+
+          <!-- Decor Edit Controls (shown when decor item is selected) -->
+          <div id="edit-decor-controls" style="display:none;">
+            <div class="edit-field-group">
+              <label class="edit-label">Selected Decoration</label>
+              <div id="edit-decor-title" class="edit-value-display"></div>
+            </div>
+
+            <!-- Position Controls -->
+            <div class="edit-field-group">
+              <label class="edit-label">Position</label>
+              <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:0.4rem;">
+                <div>
+                  <label style="font-size:0.72rem; color:var(--text-muted);">X</label>
+                  <input id="edit-decor-pos-x" type="number" step="0.5" class="form-input" style="padding:0.3rem 0.5rem;" />
+                </div>
+                <div>
+                  <label style="font-size:0.72rem; color:var(--text-muted);">Y</label>
+                  <input id="edit-decor-pos-y" type="number" step="0.1" class="form-input" style="padding:0.3rem 0.5rem;" />
+                </div>
+                <div>
+                  <label style="font-size:0.72rem; color:var(--text-muted);">Z</label>
+                  <input id="edit-decor-pos-z" type="number" step="0.5" class="form-input" style="padding:0.3rem 0.5rem;" />
+                </div>
+              </div>
+              <button class="btn btn-secondary btn-sm" style="width:100%; margin-top:0.5rem;" onclick="Decorations.applyEditPosition()">📍 Apply Position</button>
+            </div>
+
+            <!-- Scale Control -->
+            <div class="edit-field-group">
+              <label class="edit-label">Scale Multiplier</label>
+              <input
+                id="edit-decor-scale-input"
+                type="number"
+                step="0.1"
+                min="0.1"
+                max="5"
+                class="form-input"
+                oninput="Decorations.applyEditScale(this.value)"
+              />
+            </div>
+
+            <div class="edit-field-group" style="margin-top:0.8rem;">
+              <button class="btn btn-danger btn-sm" style="width:100%;" onclick="if(Decorations.selectedDecorId) Decorations.remove(Decorations.selectedDecorId)">🗑️ Remove Decoration</button>
+            </div>
+          </div>
+
+          <!-- Room Decorations Management List -->
+          <div style="border-top:1px solid rgba(180,130,80,0.25); margin-top:1rem; padding-top:0.8rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+              <span class="edit-label" style="margin-bottom:0;">Placed Decorations</span>
+              <button class="btn btn-secondary btn-sm" style="padding:0.2rem 0.5rem; font-size:0.75rem;" onclick="document.getElementById('modal-add-decor').classList.add('active')">➕ Add</button>
+            </div>
+            <div id="edit-decor-list" style="max-height:160px; overflow-y:auto;">
+              <!-- Rendered via Decorations.syncEditPanelDecorList() -->
+            </div>
+          </div>
+
+          <!-- Add Buttons Footer -->
+          <div style="border-top:1px solid rgba(255,255,255,0.08); margin-top:1rem; padding-top:1rem; display:flex; flex-direction:column; gap:0.5rem;">
+            <button class="btn btn-primary btn-sm" style="width:100%;" onclick="document.getElementById('modal-add-concept').classList.add('active'); EditMode.hideEditPanel();">➕ Add 3D Model</button>
+            <button class="btn btn-outline-cyan btn-sm" style="width:100%;" onclick="document.getElementById('modal-add-decor').classList.add('active'); EditMode.hideEditPanel();">🎨 Add Room Decoration</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 5. SCREEN: FLASHCARDS DIRECTORY (SM-2 Spaced Repetition) -->
+    <!-- ========================================== -->
+    <section id="screen-flashcards" class="screen-view">
+      <div class="section-header">
+        <div>
+          <h1>🗂️ Spaced Repetition Flashcards</h1>
+          <p style="color: var(--text-secondary);">Master complex scientific mechanisms and mnemonics with SuperMemo SM-2 interval scheduling.</p>
+        </div>
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+          <button id="btn-new-flashcard" class="btn btn-outline-cyan btn-sm">➕ Create Flashcard</button>
+          <button class="btn btn-primary btn-sm" onclick="Flashcards.startStudySession(true)">⚡ Study Due (<span id="fc-due-badge-count">0</span>)</button>
+          <button class="btn btn-secondary btn-sm" onclick="Flashcards.startStudySession(false)">📖 Study All (<span id="fc-total-badge-count">0</span>)</button>
+        </div>
+      </div>
+
+      <div id="flashcards-grid" class="flashcards-grid">
+        <!-- Rendered via flashcards.js -->
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 6. SCREEN: FLASHCARDS 3D STUDY PLAYER -->
+    <!-- ========================================== -->
+    <section id="screen-flashcards-study" class="screen-view">
+      <div class="study-player-container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+          <button class="btn btn-secondary btn-sm" onclick="App.navigateTo('flashcards')">← Back to Decks</button>
+          <span id="study-step-indicator" style="font-weight: 700; color: var(--accent-secondary); font-size: 0.9rem;">Card 1 of 5</span>
+          <span class="tag-badge cyan">🧠 SM-2 Spaced Recall</span>
+        </div>
+
+        <div class="quiz-progress-bar-container">
+          <div id="study-progress-fill" class="quiz-progress-bar"></div>
+        </div>
+
+        <!-- 3D Flip Card -->
+        <div class="study-card-wrapper">
+          <div id="study-card-inner" class="study-card-inner">
+            <!-- Front Face -->
+            <div class="study-card-face study-card-front">
+              <span class="tag-badge cyan" style="position: absolute; top: 1.25rem; left: 1.5rem; font-size: 0.75rem;">QUESTION / PROMPT</span>
+              <h2 id="study-card-front-text" style="font-size: 1.5rem; font-weight: 700; color: var(--text-primary); line-height: 1.4; margin-bottom: 1rem;">
+                Loading Question...
+              </h2>
+              <div id="study-card-hint" style="font-size: 0.9rem; color: var(--accent-secondary); display: none;"></div>
+              <p style="position: absolute; bottom: 1.25rem; font-size: 0.8rem; color: var(--text-muted);">
+                🖱️ Click card or press <kbd style="background: rgba(255,255,255,0.1); padding: 0.15rem 0.4rem; border-radius: 4px;">Space</kbd> to reveal answer
+              </p>
+            </div>
+
+            <!-- Back Face -->
+            <div class="study-card-face study-card-back">
+              <span class="tag-badge emerald" style="position: absolute; top: 1.25rem; left: 1.5rem; font-size: 0.75rem;">ANSWER & EXPLANATION</span>
+              <div id="study-card-back-text" style="font-size: 1.25rem; color: var(--text-primary); line-height: 1.6; max-width: 90%;">
+                Loading Answer...
+              </div>
+              <p style="position: absolute; bottom: 1.25rem; font-size: 0.8rem; color: var(--text-muted);">
+                Rate your recall below to calculate optimal SM-2 repetition interval
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flip Button (Before reveal) -->
+        <div style="text-align: center; margin-top: 1rem;">
+          <button id="fc-flip-btn" class="btn btn-primary" style="padding: 0.75rem 2rem; font-size: 1rem;">🔄 Reveal Answer</button>
+        </div>
+
+        <!-- SM-2 Quality Feedback Buttons (After reveal) -->
+        <div id="study-sm2-controls" class="study-sm2-controls" style="display: none;">
+          <button class="btn-sm2 btn-sm2-again" data-sm2-quality="1">
+            <span>❌ Again</span>
+            <small>&lt; 1 min</small>
+          </button>
+          <button class="btn-sm2 btn-sm2-hard" data-sm2-quality="2">
+            <span>⚡ Hard</span>
+            <small>1 day</small>
+          </button>
+          <button class="btn-sm2 btn-sm2-good" data-sm2-quality="3">
+            <span>👍 Good</span>
+            <small>3 days</small>
+          </button>
+          <button class="btn-sm2 btn-sm2-easy" data-sm2-quality="4">
+            <span>⭐ Easy</span>
+            <small>6 days</small>
+          </button>
+          <button class="btn-sm2 btn-sm2-easy" data-sm2-quality="5" style="border-color: var(--success); color: #10b981;">
+            <span>💎 Perfect</span>
+            <small>Max interval</small>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 7. SCREEN: ACTIVE RECALL TESTS DIRECTORY -->
+    <!-- ========================================== -->
+    <section id="screen-quiz" class="screen-view">
+      <div class="section-header">
+        <div>
+          <h1>🧠 Active Recall Tests & Topic Challenges</h1>
+          <p style="color: var(--text-secondary);">Test your knowledge with topic-grouped recall tests. A <strong>100% score</strong> is strictly required to officially achieve Topic Mastery.</p>
+        </div>
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+          <button id="btn-new-custom-test" class="btn btn-primary btn-sm">➕ Create New Test</button>
+        </div>
+      </div>
+
+      <!-- Topic Filter Pills & Summary -->
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+        <div id="test-topic-filters" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+          <button class="topic-filter-btn active" data-topic="all" onclick="Quiz.filterByTopic('all')">🌐 All Topics</button>
+          <!-- Dynamic topic pills rendered via quiz.js -->
+        </div>
+        <div id="tests-summary-stats" style="font-size: 0.85rem; color: var(--text-secondary);">
+          <!-- Dynamic stats -->
+        </div>
+      </div>
+
+      <div id="tests-directory-grid" class="tests-grouped-container">
+        <!-- Populated dynamically and grouped topic-wise via quiz.js -->
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 8. SCREEN: ACTIVE TEST PLAYER -->
+    <!-- ========================================== -->
+    <section id="screen-quiz-player" class="screen-view">
+      <div class="quiz-container">
+        <div class="glass-card quiz-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-secondary);">
+              Question <span id="quiz-q-num">1</span> of <span id="quiz-q-total">5</span>
+            </span>
+            <span class="tag-badge cyan">⚡ 100% Score Required for Mastery</span>
+          </div>
+
+          <div class="quiz-progress-bar-container">
+            <div id="quiz-progress-fill" class="quiz-progress-bar"></div>
+          </div>
+
+          <h2 id="quiz-question-text" style="font-size: 1.35rem; margin-bottom: 1.5rem; line-height: 1.4;">
+            Loading Active Recall Challenge...
+          </h2>
+
+          <div id="quiz-options-container" class="quiz-options">
+            <!-- Quiz Option Buttons rendered via quiz.js -->
+          </div>
+
+          <div id="quiz-feedback" class="quiz-feedback">
+            <!-- Instant Evaluation Feedback & SM-2 Telemetry -->
+          </div>
+
+          <div style="display: flex; justify-content: flex-end; margin-top: 1.5rem;">
+            <button id="quiz-btn-next" class="btn btn-primary" style="display: none;">Next Question →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 6. SCREEN: PROGRESS & SM-2 TELEMETRY -->
+    <!-- ========================================== -->
+    <section id="screen-progress" class="screen-view">
+      <div class="section-header">
+        <div>
+          <h1>Learning Telemetry & Retention</h1>
+          <p style="color: var(--text-secondary);">Track your SM-2 spaced repetition decay, memory streaks, and review queues.</p>
+        </div>
+      </div>
+
+      <div class="stats-grid" style="margin-top: 2rem;">
+        <div class="glass-card stat-card">
+          <div class="stat-icon emerald">📈</div>
+          <div>
+            <div class="stat-value" id="progress-retention-rate">91.2%</div>
+            <div class="stat-label">Retention Rate</div>
+          </div>
+        </div>
+
+        <div class="glass-card stat-card">
+          <div class="stat-icon amber">🔥</div>
+          <div>
+            <div class="stat-value" id="progress-streak">5 Days</div>
+            <div class="stat-label">Consecutive Streak</div>
+          </div>
+        </div>
+
+        <div class="glass-card stat-card">
+          <div class="stat-icon indigo">🎓</div>
+          <div>
+            <div class="stat-value" id="progress-mastered-count">6 / 10</div>
+            <div class="stat-label">Concepts Mastered</div>
+          </div>
+        </div>
+
+        <div class="glass-card stat-card">
+          <div class="stat-icon cyan">⏰</div>
+          <div>
+            <div class="stat-value" id="progress-due-count">2</div>
+            <div class="stat-label">Pending Reviews</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Upcoming Review Queue -->
+      <div class="glass-card" style="margin-top: 2rem;">
+        <h2 style="font-size: 1.25rem; margin-bottom: 1rem;">📅 Due for Active Recall Today</h2>
+        <div id="progress-due-list">
+          <!-- Populated by progress.js -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 1: CREATE NEW ROOM                                                  -->
+  <!-- ========================================================================= -->
+  <div id="modal-create-room" class="modal-overlay">
+    <div class="modal-content">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h2 style="font-size: 1.35rem;">🏛️ Create New Spatial Room</h2>
+        <button id="btn-close-room-modal" class="btn btn-secondary btn-sm" style="border-radius: 50%; width: 30px; height: 30px; padding: 0;">✕</button>
+      </div>
+
+      <form id="form-create-room">
+        <div class="form-group">
+          <label class="form-label" for="room-name">Room Title</label>
+          <input type="text" id="room-name" class="form-input" placeholder="e.g. Quantum Physics Chamber" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="room-theme">Environment Aesthetic & Theme</label>
+          <select id="room-theme" class="form-select" required>
+            <option value="astronomy">🌌 Astronomy & Deep Space (Cosmic Starfield)</option>
+            <option value="biology">🧬 Biology & Cellular Lab (Bio-Luminescent Grid)</option>
+            <option value="cyber_vault">🔐 Cyber Vault (Dark Neon Grid)</option>
+            <option value="modern_gallery">🏛️ Modern Minimalist Gallery</option>
+            <option value="zen_garden">🌿 Zen Botanic Garden</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="room-desc">Room Description / Subject Summary</label>
+          <textarea id="room-desc" class="form-textarea" rows="3" placeholder="Describe the topics and knowledge domains mapped inside this room..."></textarea>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">
+          <button type="button" id="btn-cancel-room" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary">✨ Create Room & Enter</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 2: ADD 3D MODEL & SCIENTIFIC FACT                                  -->
+  <!-- ========================================================================= -->
+  <div id="modal-add-concept" class="modal-overlay">
+    <div class="modal-content" style="max-width: 650px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h2 style="font-size: 1.35rem;">✨ Anchor 3D Model & Fact to Room</h2>
+        <button id="btn-close-concept-modal" class="btn btn-secondary btn-sm" style="border-radius: 50%; width: 30px; height: 30px; padding: 0;">✕</button>
+      </div>
+
+      <form id="form-add-concept">
+        <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 0.75rem;">
+          <div class="form-group">
+            <label class="form-label" for="concept-title">Concept / Specimen Title</label>
+            <input type="text" id="concept-title" class="form-input" placeholder="e.g. CRISPR-Cas9 Gene Editing" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="concept-palace-select">Target Memory Room</label>
+            <select id="concept-palace-select" class="form-select">
+              <!-- Populated dynamically by builder.js -->
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="concept-mnemonic">Vivid Mnemonic Hook (Method of Loci)</label>
+          <input type="text" id="concept-mnemonic" class="form-input" placeholder="e.g. Molecular Scissors Cutting Glowing Golden Strands">
+        </div>
+
+        <div style="background: var(--bg-card); padding: 1rem; border-radius: 10px; border: 1px solid var(--border-subtle); margin-bottom: 1rem;">
+          <label class="form-label" style="font-weight: 700; color: var(--accent-secondary); margin-bottom: 0.5rem;">3D Model Selection</label>
+          
+          <div class="form-group">
+            <label class="form-label" for="concept-model-select" style="font-size: 0.85rem;">Select from Pre-Installed 3D Models</label>
+            <select id="concept-model-select" class="form-select">
+              <option value="">-- Choose from Pre-Installed 3D Models --</option>
+            </select>
+          </div>
+
+          <div style="display: flex; gap: 1rem; align-items: center; margin: 0.5rem 0;">
+            <div style="flex: 1; height: 1px; background: var(--border-subtle);"></div>
+            <span style="font-size: 0.75rem; color: var(--text-muted);">OR UPLOAD / ENTER URL</span>
+            <div style="flex: 1; height: 1px; background: var(--border-subtle);"></div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" for="concept-model-file" style="font-size: 0.85rem;">Upload Custom .GLB / .GLTF</label>
+              <input type="file" id="concept-model-file" class="form-input" accept=".glb,.gltf" style="padding: 0.35rem 0.6rem;">
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" for="concept-model-scale" style="font-size: 0.85rem;">Model Scale Multiplier</label>
+              <input type="number" id="concept-model-scale" class="form-input" step="0.0001" value="0.001" placeholder="e.g. 0.001">
+            </div>
+          </div>
+
+          <input type="hidden" id="concept-model-url">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="concept-location">Memory Locus / Spatial Position (1, 2, 3...)</label>
+          <select id="concept-location" class="form-select" required>
+            <option value="1">Locus 1 (Station 1 — Left Front)</option>
+            <option value="2">Locus 2 (Station 2 — Left Mid)</option>
+            <option value="3">Locus 3 (Station 3 — Center Front)</option>
+            <option value="4">Locus 4 (Station 4 — Right Mid)</option>
+            <option value="5">Locus 5 (Station 5 — Right Front)</option>
+            <option value="6">Locus 6 (Station 6 — Left Back)</option>
+            <option value="7">Locus 7 (Station 7 — Center Back)</option>
+            <option value="8">Locus 8 (Station 8 — Right Back)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="concept-desc">Scientific Fact / Core Description</label>
+          <textarea id="concept-desc" class="form-textarea" rows="3" placeholder="Detailed scientific mechanism, discovery, or principle..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="concept-notes">Key Formula / Critical Takeaway</label>
+          <input type="text" id="concept-notes" class="form-input" placeholder="Constants, reaction equations, key numbers...">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="concept-tags">Topic Tags (comma-separated)</label>
+          <input type="text" id="concept-tags" class="form-input" placeholder="Astrophysics, Fusion, Stars">
+        </div>
+
+        <!-- Optional Quiz Question Builder Accordion -->
+        <details style="margin-top: 1rem; background: var(--bg-card); padding: 0.75rem 1rem; border-radius: 10px; border: 1px solid var(--border-subtle);">
+          <summary style="cursor: pointer; font-weight: 600; color: var(--accent-secondary); font-size: 0.9rem;">
+            🧠 Add Active Recall Quiz Question (Optional)
+          </summary>
+          <div style="margin-top: 1rem;">
+            <div class="form-group">
+              <label class="form-label" for="concept-quiz-q">Question Prompt</label>
+              <input type="text" id="concept-quiz-q" class="form-input" placeholder="e.g. What enzyme is used by Cas9 to cleave DNA?">
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+              <input type="text" id="concept-quiz-opt-a" class="form-input" placeholder="Option A (e.g. Endonuclease)">
+              <input type="text" id="concept-quiz-opt-b" class="form-input" placeholder="Option B (e.g. Ligase)">
+              <input type="text" id="concept-quiz-opt-c" class="form-input" placeholder="Option C (e.g. Polymerase)">
+              <input type="text" id="concept-quiz-opt-d" class="form-input" placeholder="Option D (e.g. Helicase)">
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 0.75rem; margin-top: 0.5rem;">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="concept-quiz-correct">Correct Option</label>
+                <select id="concept-quiz-correct" class="form-select">
+                  <option value="0">Option A</option>
+                  <option value="1">Option B</option>
+                  <option value="2">Option C</option>
+                  <option value="3">Option D</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="concept-quiz-exp">Explanation</label>
+                <input type="text" id="concept-quiz-exp" class="form-input" placeholder="Why this option is correct...">
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">
+          <button type="button" id="btn-cancel-concept" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary">💾 Save 3D Model & Fact</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 3: ADD ROOM DECORATION (Aesthetic Items)                            -->
+  <!-- ========================================================================= -->
+  <div id="modal-add-decor" class="modal-overlay">
+    <div class="modal-content" style="max-width: 640px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+        <div>
+          <h2 style="font-size: 1.35rem;">🎨 Add Room Decoration</h2>
+          <p style="font-size: 0.85rem; color: var(--text-secondary);">Place study tables, bookshelves, floor lamps, potted plants, and ambient furniture.</p>
+        </div>
+        <button id="btn-close-decor-modal" class="btn btn-secondary btn-sm" style="border-radius: 50%; width: 30px; height: 30px; padding: 0;">✕</button>
+      </div>
+
+      <form id="form-add-decor">
+        <input type="hidden" id="decor-selected-type" value="table">
+
+        <!-- Preset Catalogue Grid -->
+        <label class="form-label" style="font-weight: 700; color: var(--accent-secondary); margin-bottom: 0.5rem;">1. Choose Item Type</label>
+        <div id="decor-presets-grid" class="decor-presets-grid">
+          <!-- Populated by decorations.js -->
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 0.75rem;">
+          <div class="form-group">
+            <label class="form-label" for="decor-label">Item Label / Name</label>
+            <input type="text" id="decor-label" class="form-input" value="Study Table" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="decor-color">Material Color</label>
+            <div style="display:flex; gap:0.5rem; align-items:center;">
+              <input type="color" id="decor-color" value="#8B5E3C" style="width: 44px; height: 38px; border: 1px solid var(--border-subtle); border-radius: 6px; background: transparent; cursor: pointer;">
+              <div class="decor-swatches">
+                <span class="decor-swatch" data-color="#8B5E3C" style="background:#8B5E3C;" title="Oak Brown"></span>
+                <span class="decor-swatch" data-color="#5C3A1E" style="background:#5C3A1E;" title="Dark Walnut"></span>
+                <span class="decor-swatch" data-color="#B8964A" style="background:#B8964A;" title="Brass Gold"></span>
+                <span class="decor-swatch" data-color="#3A7D44" style="background:#3A7D44;" title="Forest Green"></span>
+                <span class="decor-swatch" data-color="#8B3A2A" style="background:#8B3A2A;" title="Burgundy"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Initial Coordinates -->
+        <div class="form-group">
+          <label class="form-label">Placement Position (X, Y, Z coordinates in metres)</label>
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem;">
+            <div>
+              <label style="font-size:0.75rem; color:var(--text-muted);">X (Left / Right)</label>
+              <input type="number" id="decor-pos-x" step="0.5" value="0" class="form-input">
+            </div>
+            <div>
+              <label style="font-size:0.75rem; color:var(--text-muted);">Y (Floor Height)</label>
+              <input type="number" id="decor-pos-y" step="0.1" value="0" class="form-input">
+            </div>
+            <div>
+              <label style="font-size:0.75rem; color:var(--text-muted);">Z (Front / Back)</label>
+              <input type="number" id="decor-pos-z" step="0.5" value="0" class="form-input">
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">
+          <button type="button" id="btn-cancel-decor" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary">🪑 Place in Room</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 4: CREATE CUSTOM FLASHCARD                                          -->
+  <!-- ========================================================================= -->
+  <div id="modal-create-flashcard" class="modal-overlay">
+    <div class="modal-content" style="max-width: 600px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h2 style="font-size: 1.35rem;">🗂️ Create Spaced Repetition Flashcard</h2>
+        <button id="btn-close-flashcard-modal" class="btn btn-secondary btn-sm" style="border-radius: 50%; width: 30px; height: 30px; padding: 0;">✕</button>
+      </div>
+
+      <form id="form-create-flashcard">
+        <div class="form-group">
+          <label class="form-label" for="fc-front">Front: Question / Prompt / Scientific Trigger</label>
+          <textarea id="fc-front" class="form-textarea" rows="2" placeholder="e.g. What is the Chandrasekhar limit for white dwarf stars?" required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="fc-back">Back: Detailed Answer & Key Principle</label>
+          <textarea id="fc-back" class="form-textarea" rows="3" placeholder="e.g. Approximately 1.44 solar masses, above which electron degeneracy pressure fails." required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="fc-hint">Mnemonic Hint (Optional)</label>
+          <input type="text" id="fc-hint" class="form-input" placeholder="e.g. Think of 1.44 and collapsing dwarfs">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="fc-palace-select">Associated Memory Room (Optional)</label>
+          <select id="fc-palace-select" class="form-select">
+            <option value="">-- General / No Specific Room --</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="fc-tags">Topic Tags (comma separated)</label>
+          <input type="text" id="fc-tags" class="form-input" placeholder="Astrophysics, Stars, Limits">
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">
+          <button type="button" id="btn-cancel-flashcard" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary">💾 Save Flashcard</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 5: CREATE CUSTOM TEST (Multi-Question Supported)                    -->
+  <!-- ========================================================================= -->
+  <div id="modal-create-test" class="modal-overlay">
+    <div class="modal-content" style="max-width: 720px; max-height: 90vh; display: flex; flex-direction: column;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+        <div>
+          <h2 style="font-size: 1.35rem;">🧠 Create Custom Active Recall Test</h2>
+          <p style="font-size: 0.85rem; color: var(--text-secondary);">Build comprehensive topic tests with multiple questions and rigorous recall options.</p>
+        </div>
+        <button id="btn-close-test-modal" class="btn btn-secondary btn-sm" style="border-radius: 50%; width: 30px; height: 30px; padding: 0;">✕</button>
+      </div>
+
+      <form id="form-create-test" style="overflow-y: auto; padding-right: 0.5rem; flex: 1;">
+        <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="test-title">Test Title / Concept</label>
+            <input type="text" id="test-title" class="form-input" placeholder="e.g. Molecular Biology & DNA Replication" required>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="test-palace-select">Associated Topic / Room</label>
+            <select id="test-palace-select" class="form-select">
+              <option value="">-- General Science Topic --</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="test-description">Description / Objective (Optional)</label>
+          <input type="text" id="test-description" class="form-input" placeholder="e.g. Test understanding of replication forks, helicase, and RNA primase.">
+        </div>
+
+        <div class="form-group" style="background: rgba(99, 102, 241, 0.1); border: 1px solid rgba(99, 102, 241, 0.25); border-radius: 8px; padding: 0.75rem 1rem;">
+          <label style="display: flex; align-items: center; gap: 0.6rem; cursor: pointer; margin-bottom: 0;">
+            <input type="checkbox" id="test-is-community" checked style="width: 18px; height: 18px; cursor: pointer;">
+            <div>
+              <span style="font-size: 0.88rem; font-weight: 700; color: var(--accent-secondary);">🌐 Publish to MemoraXR Community Challenges</span>
+              <p style="font-size: 0.75rem; color: var(--text-secondary); margin: 0.15rem 0 0 0;">Share this recall test with all students and community learners across the platform.</p>
+            </div>
+          </label>
+        </div>
+
+        <!-- Dynamic Questions List Container -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.25rem; margin-bottom: 0.75rem;">
+          <label class="form-label" style="font-weight: 700; color: var(--accent-secondary); margin-bottom: 0;">Test Questions (<span id="test-builder-q-count">1</span>)</label>
+          <button type="button" id="btn-add-question-row" class="btn btn-outline-cyan btn-sm" onclick="Quiz.addQuestionRowToBuilder()">➕ Add Question</button>
+        </div>
+
+        <div id="test-builder-questions-container" style="display: flex; flex-direction: column; gap: 1rem;">
+          <!-- Questions will be rendered dynamically by Quiz.initTestBuilder() -->
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border-subtle);">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="Quiz.addQuestionRowToBuilder()">➕ Add Another Question</button>
+          <div style="display: flex; gap: 0.75rem;">
+            <button type="button" id="btn-cancel-test" class="btn btn-secondary">Cancel</button>
+            <button type="submit" class="btn btn-primary">💾 Publish Test</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 6: ADD QUESTION TO EXISTING TEST                                    -->
+  <!-- ========================================================================= -->
+  <div id="modal-add-question-to-test" class="modal-overlay">
+    <div class="modal-content" style="max-width: 650px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+        <div>
+          <h2 style="font-size: 1.35rem;">➕ Add Question to Test</h2>
+          <p id="modal-add-q-test-subtitle" style="font-size: 0.85rem; color: var(--text-secondary);">Expand the recall challenge with another test question.</p>
+        </div>
+        <button id="btn-close-add-q-modal" class="btn btn-secondary btn-sm" style="border-radius: 50%; width: 30px; height: 30px; padding: 0;" onclick="Quiz.closeAddQuestionModal()">✕</button>
+      </div>
+
+      <form id="form-add-question-to-test">
+        <input type="hidden" id="add-q-target-testid" value="">
+
+        <div class="form-group">
+          <label class="form-label" for="add-q-prompt">Question Prompt</label>
+          <textarea id="add-q-prompt" class="form-textarea" rows="2" placeholder="e.g. Which polymerase synthesizes the leading strand continuously in prokaryotes?" required></textarea>
+        </div>
+
+        <label class="form-label">Multiple Choice Answer Options</label>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.75rem;">
+          <div>
+            <label style="font-size:0.75rem; color:var(--text-muted);">Option A</label>
+            <input type="text" id="add-q-opt-a" class="form-input" placeholder="e.g. DNA Polymerase III" required>
+          </div>
+          <div>
+            <label style="font-size:0.75rem; color:var(--text-muted);">Option B</label>
+            <input type="text" id="add-q-opt-b" class="form-input" placeholder="e.g. DNA Polymerase I" required>
+          </div>
+          <div>
+            <label style="font-size:0.75rem; color:var(--text-muted);">Option C</label>
+            <input type="text" id="add-q-opt-c" class="form-input" placeholder="e.g. RNA Polymerase II">
+          </div>
+          <div>
+            <label style="font-size:0.75rem; color:var(--text-muted);">Option D</label>
+            <input type="text" id="add-q-opt-d" class="form-input" placeholder="e.g. DNA Ligase">
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 0.75rem;">
+          <div class="form-group">
+            <label class="form-label" for="add-q-correct">Correct Option</label>
+            <select id="add-q-correct" class="form-select">
+              <option value="0">Option A</option>
+              <option value="1">Option B</option>
+              <option value="2">Option C</option>
+              <option value="3">Option D</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="add-q-exp">Scientific Explanation</label>
+            <input type="text" id="add-q-exp" class="form-input" placeholder="Explain the scientific principle...">
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">
+          <button type="button" class="btn btn-secondary" onclick="Quiz.closeAddQuestionModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">➕ Append Question</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Client Application Scripts -->
+  <script src="js/firebase-client.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/decorations.js"></script>
+  <script src="js/hotspots.js"></script>
+  <script src="js/palace.js"></script>
+  <script src="js/walkthrough.js"></script>
+  <script src="js/builder.js"></script>
+  <script src="js/flashcards.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="js/progress.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>

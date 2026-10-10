@@ -1,0 +1,33 @@
+{
+  "name": "memoraxr",
+  "version": "0.2.0",
+  "description": "MemoraXR — Immersive WebXR Memory Palace with Spaced Repetition (SM-2)",
+  "main": "backend/server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node backend/server.js",
+    "server": "node backend/server.js",
+    "test": "node tests/sm2.test.js && node tests/api.test.js",
+    "test:sm2": "node tests/sm2.test.js",
+    "test:api": "node tests/api.test.js"
+  },
+  "keywords": [
+    "webxr",
+    "a-frame",
+    "memory-palace",
+    "method-of-loci",
+    "spaced-repetition",
+    "sm-2",
+    "education"
+  ],
+  "author": "MemoraXR Team",
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.3.0"
+  }
+}
