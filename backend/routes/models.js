@@ -3,6 +3,12 @@ const router = express.Router();
 const path = require("path");
 const fs = require("fs");
 const multer = require("multer");
+const { generate3DModel } = require("../services/modelGenService");
+
+const imageMemUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 15 * 1024 * 1024 }
+});
 
 // Configure upload storage for custom user models
 const uploadDir = path.join(__dirname, "../../3d_models/uploads");
@@ -95,6 +101,25 @@ router.post("/upload", upload.single("model"), (req, res) => {
       success: true,
       message: "3D Model uploaded successfully",
       model: modelInfo
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// POST /api/models/generate - Text/Image to 3D GLB generator
+router.post("/generate", imageMemUpload.single("image"), async (req, res) => {
+  try {
+    const prompt = (req.body.prompt || (req.file ? req.file.originalname : "") || "Study Artifact").trim();
+    const model = await generate3DModel({
+      prompt,
+      imageBuffer: req.file ? req.file.buffer : null,
+      imageMime: req.file ? req.file.mimetype : "image/png"
+    });
+    res.status(201).json({
+      success: true,
+      message: `Generated 3D model via ${model.engine}`,
+      model
     });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });

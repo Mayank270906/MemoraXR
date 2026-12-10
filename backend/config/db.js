@@ -16,13 +16,23 @@ const db = {
     return mockStore.users.find(u => u.id === userId) || mockStore.users[0];
   },
 
-  // Palaces
-  async getPalaces(userId) {
+  // Palaces / Bundles
+  async getPalaces(userId, scope = "mine") {
     if (isFirebaseActive()) {
       let query = firestore.collection("palaces");
-      if (userId) query = query.where("userId", "==", userId);
+      if (scope === "global") {
+        query = query.where("visibility", "==", "global");
+      } else if (userId && scope !== "all") {
+        query = query.where("userId", "==", userId);
+      }
       const snapshot = await query.get();
       return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    }
+    if (scope === "global") {
+      return mockStore.palaces.filter(p => p.visibility === "global");
+    }
+    if (scope === "all") {
+      return mockStore.palaces.filter(p => p.userId === userId || p.visibility === "global");
     }
     if (userId) {
       return mockStore.palaces.filter(p => p.userId === userId);
@@ -38,13 +48,37 @@ const db = {
     return mockStore.palaces.find(p => p.id === palaceId) || null;
   },
 
+  async getBundleByShareToken(shareToken) {
+    if (!shareToken) return null;
+    if (isFirebaseActive()) {
+      const snapshot = await firestore.collection("palaces").where("shareToken", "==", shareToken).get();
+      if (snapshot.empty) return null;
+      const doc = snapshot.docs[0];
+      return { id: doc.id, ...doc.data() };
+    }
+    return mockStore.palaces.find(p => p.shareToken === shareToken) || null;
+  },
+
   async createPalace(data) {
+    const id = data.id || `bundle_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    const crypto = require("crypto");
+    const shareToken = data.shareToken || crypto.createHash("sha256").update(id + Date.now()).digest("hex").slice(0, 10);
+    const owner = mockStore.users.find(u => u.id === (data.userId || "user_001"));
+
     const palace = {
-      id: data.id || `palace_${Date.now()}`,
+      id,
       userId: data.userId || "user_001",
+      authorName: data.authorName || (owner ? owner.name : "Scholar"),
       name: data.name,
       description: data.description || "",
-      theme: data.theme || "astronomy",
+      goal: data.goal || "",
+      targetLevel: data.targetLevel || "intermediate",
+      visibility: ["private", "unlisted", "global"].includes(data.visibility) ? data.visibility : "private",
+      shareToken,
+      enable3D: data.enable3D !== undefined ? Boolean(data.enable3D) : true,
+      tags: Array.isArray(data.tags) ? data.tags : [],
+      forkCount: 0,
+      theme: data.theme || "modern_study",
       conceptCount: 0,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
@@ -90,10 +124,123 @@ const db = {
     const index = mockStore.palaces.findIndex(p => p.id === palaceId);
     if (index === -1) return false;
     mockStore.palaces.splice(index, 1);
-    // Cascade delete concepts
+    // Cascade delete concepts, nodes, and edges
     mockStore.concepts = mockStore.concepts.filter(c => c.palaceId !== palaceId);
+    if (Array.isArray(mockStore.bundleNodes)) {
+      mockStore.bundleNodes = mockStore.bundleNodes.filter(n => n.bundleId !== palaceId);
+    }
+    if (Array.isArray(mockStore.graphEdges)) {
+      mockStore.graphEdges = mockStore.graphEdges.filter(e => e.bundleId !== palaceId);
+    }
     if (mockStore.saveToFile) mockStore.saveToFile();
     return true;
+  },
+
+  // Hierarchical Curriculum Nodes (Subject -> Unit -> Chapter -> Topic -> Notes)
+  async getBundleNodes(bundleId) {
+    if (!Array.isArray(mockStore.bundleNodes)) mockStore.bundleNodes = [];
+    return mockStore.bundleNodes
+      .filter(n => n.bundleId === bundleId)
+      .sort((a, b) => (a.order || 0) - (b.order || 0));
+  },
+
+  async getNodeById(nodeId) {
+    if (!Array.isArray(mockStore.bundleNodes)) mockStore.bundleNodes = [];
+    return mockStore.bundleNodes.find(n => n.id === nodeId) || null;
+  },
+
+  async createBundleNode(bundleId, data) {
+    if (!Array.isArray(mockStore.bundleNodes)) mockStore.bundleNodes = [];
+    const allowedTypes = ["subject", "unit", "chapter", "topic"];
+    const node = {
+      id: data.id || `node_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      bundleId,
+      userId: data.userId || "user_001",
+      parentId: data.parentId || null,
+      nodeType: allowedTypes.includes(data.nodeType) ? data.nodeType : "topic",
+      title: (data.title || "Untitled Note").trim(),
+      summary: data.summary ? data.summary.trim() : "",
+      contentMarkdown: data.contentMarkdown || "",
+      levelExplanations: data.levelExplanations || null,
+      linkedConceptId: data.linkedConceptId || null,
+      order: typeof data.order === "number" ? data.order : mockStore.bundleNodes.filter(n => n.bundleId === bundleId).length + 1,
+      masteryScore: typeof data.masteryScore === "number" ? data.masteryScore : 0,
+      feynmanScore: data.feynmanScore ?? null,
+      misconceptions: Array.isArray(data.misconceptions) ? data.misconceptions : [],
+      tags: Array.isArray(data.tags) ? data.tags : [],
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+    mockStore.bundleNodes.push(node);
+    if (mockStore.saveToFile) mockStore.saveToFile();
+    return node;
+  },
+
+  async updateBundleNode(nodeId, updates) {
+    if (!Array.isArray(mockStore.bundleNodes)) mockStore.bundleNodes = [];
+    const idx = mockStore.bundleNodes.findIndex(n => n.id === nodeId);
+    if (idx === -1) return null;
+    mockStore.bundleNodes[idx] = {
+      ...mockStore.bundleNodes[idx],
+      ...updates,
+      updatedAt: new Date().toISOString()
+    };
+    if (mockStore.saveToFile) mockStore.saveToFile();
+    return mockStore.bundleNodes[idx];
+  },
+
+  async deleteBundleNode(nodeId) {
+    if (!Array.isArray(mockStore.bundleNodes)) mockStore.bundleNodes = [];
+    const toDelete = new Set([nodeId]);
+    let added = true;
+    while (added) {
+      added = false;
+      for (const n of mockStore.bundleNodes) {
+        if (n.parentId && toDelete.has(n.parentId) && !toDelete.has(n.id)) {
+          toDelete.add(n.id);
+          added = true;
+        }
+      }
+    }
+    const before = mockStore.bundleNodes.length;
+    mockStore.bundleNodes = mockStore.bundleNodes.filter(n => !toDelete.has(n.id));
+    if (Array.isArray(mockStore.graphEdges)) {
+      mockStore.graphEdges = mockStore.graphEdges.filter(
+        e => !toDelete.has(e.sourceNodeId) && !toDelete.has(e.targetNodeId)
+      );
+    }
+    if (mockStore.saveToFile) mockStore.saveToFile();
+    return mockStore.bundleNodes.length < before;
+  },
+
+  // Knowledge Graph Edges
+  async getGraphEdges(bundleId) {
+    if (!Array.isArray(mockStore.graphEdges)) mockStore.graphEdges = [];
+    return mockStore.graphEdges.filter(e => e.bundleId === bundleId);
+  },
+
+  async createGraphEdge(bundleId, data) {
+    if (!Array.isArray(mockStore.graphEdges)) mockStore.graphEdges = [];
+    const edge = {
+      id: data.id || `edge_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      bundleId,
+      sourceNodeId: data.sourceNodeId,
+      targetNodeId: data.targetNodeId,
+      relation: data.relation || "related",
+      label: data.label || data.relation || "related",
+      createdAt: new Date().toISOString()
+    };
+    mockStore.graphEdges.push(edge);
+    if (mockStore.saveToFile) mockStore.saveToFile();
+    return edge;
+  },
+
+  async deleteGraphEdge(edgeId) {
+    if (!Array.isArray(mockStore.graphEdges)) mockStore.graphEdges = [];
+    const before = mockStore.graphEdges.length;
+    mockStore.graphEdges = mockStore.graphEdges.filter(e => e.id !== edgeId);
+    if (mockStore.saveToFile) mockStore.saveToFile();
+    return mockStore.graphEdges.length < before;
   },
 
   // Concepts

@@ -1,183 +1,109 @@
-# MemoraXR — Immersive WebXR Memory Palace with Spaced Repetition (SM-2)
+# MemoraXR — Multimodal Learning & Memory Platform
 
-[![Version](https://img.shields.io/badge/version-0.2.0_(Week_2)-6366f1.svg)](docs/WEEK1_WEEK2.md)
-[![License: MIT](https://img.shields.io/badge/License-MIT-06b6d4.svg)](LICENSE)
+[![Version](https://img.shields.io/badge/version-1.0.0-2563eb.svg)](package.json)
+[![License: MIT](https://img.shields.io/badge/License-MIT-16a34a.svg)](LICENSE)
 [![Local-First](https://img.shields.io/badge/Architecture-Local--First-10b981.svg)](docs/ARCHITECTURE.md)
 
-MemoraXR is an educational WebXR platform that combines the ancient mnemonic technique **Method of Loci (Memory Palace)** with algorithmic **Spaced Repetition (SuperMemo-2 / SM-2)**, active recall quizzes, and visual associations.
-
-This repository represents the completed **Weeks 1–2 Local Prototype**, delivering the integrated work of all three team roles.
+MemoraXR is a local-first, multimodal study and memorization platform designed for **all learners**—combining structured notes, knowledge graphs, the Feynman technique, interleaved practice, SuperMemo-2 (SM-2) spaced repetition, active recall testing, multi-format/OCR note ingestion, and optional 3D WebXR Memory Palaces.
 
 ---
 
-## 🏛️ Core Features (Week 1–2 Deliverables)
-
-### 1. Immersive 3D Memory Palace (Member 1 — 3D/Immersive Lead)
-- **A-Frame WebXR 3D Scene**: Operates seamlessly in standard desktop browsers (WASD + mouse look) as well as WebXR VR headsets.
-- **6 Memorization Loci**: Spatial anchors built into the architectural environment:
-  1. *Entrance Foyer* (Pedestal & Welcome Plinth)
-  2. *Study Desk* (Workstation & Holographic Display)
-  3. *Library Bookshelf* (Tall Archive Unit with Volumes)
-  4. *Conference Table* (Central Marble Slab)
-  5. *Greenery Corner* (Monstera Planter)
-  6. *Cosmic Window* (Floor-to-ceiling glass wall)
-- **Data-Driven 3D Hotspots**: Reusable pulsing markers with orbital glow rings, dynamic titles, and raycast interaction opening an interactive glassmorphic Concept HUD.
-- **Seeded CS Concepts**: Binary Search, TCP/IP 4-Layer Model, OSI 7-Layer Model, SQL Injection Prevention, Public Key Cryptography, and Machine Learning Gradient Descent.
-
-### 2. Express REST API & SM-2 Engine (Member 2 — Backend/Algorithm Lead)
-- **RESTful API**: Clean endpoint structure for Users, Palaces, Concepts, Reviews, and Quizzes.
-- **Local-First Data Adapter**: Seamless in-memory mock store that runs with zero configuration out of the box, with full Firestore-compatible document schemas.
-- **SM-2 Engine**: Isolated mathematical service computing Ease Factors ($\ge 1.3$), repetition counts, and review intervals.
-- **Documentation**: Comprehensive [API Contract](docs/API_CONTRACT.md), [Firestore Schema](docs/firestore-schema.md), and [SM-2 Specification](docs/SM2_SPECIFICATION.md).
-
-### 3. Modern Glassmorphic SPA & Authentication (Member 3 — Integration/UX Lead)
-- **UI/UX Aesthetics**: Dark glassmorphic theme with glowing accents, Inter and Outfit typography, and micro-animations.
-- **Unified SPA Screens**:
-  - **Login & Register**: Form validation, error handling, quick demo login button, and Firebase Auth adapter.
-  - **Dashboard**: Daily review counters, mastery progress bar, streak tracker, and palace cards.
-  - **3D Palace View**: Embedded WebXR scene with camera teleportation, floating HUD, and locus selector.
-  - **Palace Builder Foundation**: Modal interface to anchor concepts to spatial loci with mnemonics.
-  - **Guided Walkthrough**: Locus-by-locus Method of Loci memory tour with instant recall challenges.
-  - **Active Recall Quiz**: Multiple-choice assessment feeding results into SM-2 scheduling.
-  - **Progress Dashboard**: Learning telemetry, retention percentage, and due review queue.
-
----
-
-## 🛠️ Technology Stack
-
-- **Frontend**: HTML5, Vanilla Modern CSS (Glassmorphism), JavaScript (ES6+), [A-Frame v1.6.0](https://aframe.io/).
-- **Backend**: Node.js `v22.x`, Express.js `4.19.x`, CORS, Dotenv.
-- **Algorithms**: SuperMemo-2 (SM-2) Spaced Repetition Algorithm.
-- **Database / Auth**: Firebase Auth & Firestore ready (runs in Local-First Mock mode when keys are omitted).
-
----
-
-## 📂 Project Structure
+## Core Learning Loop
 
 ```text
-MemoraXR/
-├── frontend/
-│   ├── index.html               # Single Page Application entrypoint
-│   ├── css/
-│   │   └── style.css            # Dark glassmorphic design system
-│   ├── js/
-│   │   ├── app.js               # Master SPA router and state manager
-│   │   ├── auth.js              # Authentication controller & session state
-│   │   ├── api.js               # Frontend API wrapper
-│   │   ├── palace.js            # 3D palace scene geometry & camera controls
-│   │   ├── hotspots.js          # Reusable 3D pulsing hotspot system & HUD
-│   │   ├── walkthrough.js       # Guided loci memory palace tour
-│   │   ├── builder.js           # Palace builder UI foundation
-│   │   ├── quiz.js              # Active recall MCQ quiz controller
-│   │   ├── progress.js          # Telemetry & SM-2 review queue
-│   │   └── firebase-client.js   # Firebase Web SDK wrapper + mock auth
-│   └── assets/
-│
-├── backend/
-│   ├── server.js                # Express server entrypoint
-│   ├── routes/                  # API endpoints (/users, /palaces, /concepts, /reviews, /quiz)
-│   ├── controllers/             # Business logic controllers
-│   ├── services/
-│   │   ├── sm2.js               # SM-2 algorithmic engine
-│   │   └── mockStore.js         # Pre-seeded in-memory store
-│   └── config/
-│       ├── firebase.js          # Firebase Admin SDK initializer
-│       └── db.js                # Database abstraction adapter
-│
-├── firebase/
-│   ├── firebaseConfig.js        # Web client Firebase configuration boilerplate
-│   └── firestore-schema.md      # Schema pointer
-│
-├── docs/
-│   ├── API_CONTRACT.md          # Full endpoint specs & example payloads
-│   ├── ARCHITECTURE.md          # System architecture diagrams & component flows
-│   ├── UI_WIREFRAMES.md         # Wireframes and UI screen layouts
-│   ├── SM2_SPECIFICATION.md     # SM-2 mathematical specifications & pseudocode
-│   ├── WEEK1_WEEK2.md           # Team member progress checklist
-│   └── firestore-schema.md      # Firestore NoSQL schema definition
-│
-├── tests/
-│   ├── sm2.test.js              # Unit tests for SM-2 algorithm
-│   └── api.test.js              # Integration tests for REST API
-│
-├── PROJECT_STATUS.md            # Initial status assessment
-├── .env.example                 # Environment variables template
-├── README.md                    # Project documentation
-└── package.json                 # Node dependencies and run scripts
+Input (Notes / PDF / Word / Notion / Google Keep / Physical Note OCR + Goal)
+  → Understand (Subject → Unit → Chapter → Topic Notes + Knowledge Graph / Mind Map)
+  → Teach (Level-adaptive explanations + Optional 3D Memory Palace Loci)
+  → Practice & Retrieve (SM-2 Flashcards, Interleaved Drills, 100%-Mastery Tests)
+  → Diagnose (Feynman Teach-Back gap & misconception analysis)
+  → Reinforce & Adapt (Adaptive Next-Step recommendations + Streak & XP Rankings)
 ```
 
 ---
 
-## 🚀 Quick Start Guide (Local Setup)
+## Key Features
 
-### 1. Prerequisites
-- **Node.js** `v18+` (Tested on `v22.22.0`)
-- **npm** `v9+`
+- **Study Bundles & Sharing**
+  - Organize materials into **Bundles** with a learning goal, target depth (`beginner` / `intermediate` / `advanced`), and visibility (`private`, `unlisted` link-only via `?share=<token>`, or `global` community hub with one-click cloning).
+- **Hierarchical Notes & Multi-Format Import / OCR**
+  - Outline notes as **Subject → Unit → Chapter → Topic** in Markdown.
+  - Import directly from `.txt`, `.md`, `.pdf` (`pdf-parse`), Word `.docx` (`mammoth` + `turndown`), **Google Keep** (`.json` / `.html` / Takeout `.zip`), **Notion** (`.zip` export), and **physical handwritten/printed notes** via `tesseract.js` OCR (or Gemini Vision when configured).
+- **Feynman Technique Studio & Level-Adaptive Explanations**
+  - Explain any topic in plain words (typed or Web Speech voice dictation) with reference notes hidden; diagnoses clarity, completeness, jargon usage, and missing concepts.
+  - Switch topic explanations between *Beginner*, *Standard*, and *Technical* depth with elaboration prompts.
+- **Knowledge Graph & Mind Map**
+  - Interactive SVG Mind Map (hierarchical tree) and Concept Graph (custom semantic links: `prerequisite`, `causes`, `part_of`, `contrasts`) color-coded by mastery and SM-2 review status.
+- **Auto-Flashcards, Auto-Tests, Interleaving & SM-2**
+  - Generate SM-2 flashcards and multiple-choice practice tests directly from notes.
+  - Run cross-topic **Interleaved Mixed Drills** alongside **100% Mastery-Gated Topic Tests**.
+- **Genuine Telemetry, XP Points & Rankings**
+  - Streaks, retention rates, mastery counts, XP points, and leaderboard rankings (`composite`, `streak`, `points`) computed strictly from real study activity.
+- **3D WebXR Memory Palace + Text/Image-to-3D (`.glb`)**
+  - Built-in A-Frame WebXR rooms with WASD/mouse navigation, custom decorations, and interactive 3D hotspots.
+  - **Image-to-3D** reconstructs uploaded PNG/JPEG images into vertex-colored (`COLOR_0`) 3D relief `.glb` meshes locally (or via a configured Hugging Face 3D Space), and **Text-to-3D** builds valid binary `.glb` models from LLM primitive specs or procedural presets.
 
-### 2. Install Dependencies
+---
+
+## Technology Stack
+
+- **Frontend:** Vanilla HTML5, CSS3, ES6+ JavaScript, [A-Frame v1.6.0](https://aframe.io/) + `aframe-extras`
+- **Backend:** Node.js (`v18+`), Express.js, Multer, JWT + bcryptjs
+- **Ingestion & 3D:** `pdf-parse`, `mammoth`, `turndown`, `jszip`, `tesseract.js`, `pngjs`, `jpeg-js`
+- **Algorithms & Storage:** SuperMemo-2 (`SM-2`) engine, local-first persistent JSON store (`backend/data/store.json`), optional Firebase Auth/Firestore
+
+---
+
+## Quick Start
+
+### 1. Install Dependencies
 ```bash
 npm install
 ```
 
-### 3. Run Automated Tests
+### 2. Optional: Configure Free AI / 3D Keys
+MemoraXR runs out-of-the-box in offline local mode with zero API keys. To enable live LLM generation/evaluation, open **AI: Offline Mode** in the app navbar or copy `.env.example` to `.env`:
+
+```bash
+cp .env.example .env
+```
+
+Supported free providers:
+- **Google Gemini** (`GEMINI_API_KEY` from [Google AI Studio](https://aistudio.google.com/))
+- **Groq Cloud** (`GROQ_API_KEY` from [Groq Console](https://console.groq.com/))
+- **Local Ollama** (`OLLAMA_URL=http://localhost:11434`, `OLLAMA_MODEL=llama3.2`)
+
+### 3. Run Tests
 ```bash
 npm test
 ```
-*Output validates both the isolated SM-2 mathematical engine and all REST endpoints.*
+Runs [tests/sm2.test.js](tests/sm2.test.js), [tests/api.test.js](tests/api.test.js), and [tests/revamp.test.js](tests/revamp.test.js).
 
-### 4. Start the Application
+### 4. Start the App
 ```bash
 npm start
 ```
-*Or:*
-```bash
-npm run server
-```
-
-The application will start at:
-- **Web UI & 3D Palace**: [`http://localhost:5000`](http://localhost:5000)
-- **REST API Base**: [`http://localhost:5000/api`](http://localhost:5000/api)
+Open `http://localhost:5000` in your browser.
 
 ---
 
-## 🔑 Optional: Firebase Configuration
-
-MemoraXR is built **Local-First** — it runs out of the box without Firebase credentials.
-
-If you wish to connect your real Firebase project:
-1. Copy `.env.example` to `.env`:
-   ```bash
-   cp .env.example .env
-   ```
-2. Populate `.env` with your Firebase project keys:
-   ```ini
-   FIREBASE_API_KEY=your_api_key
-   FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
-   FIREBASE_PROJECT_ID=your_project_id
-   FIREBASE_STORAGE_BUCKET=your_project.appspot.com
-   FIREBASE_MESSAGING_SENDER_ID=your_sender_id
-   FIREBASE_APP_ID=your_app_id
-   ```
-3. Restart the server (`npm start`).
-
----
-
-## 🕹️ User Flow Walkthrough
+## Project Structure
 
 ```text
-1. Open http://localhost:5000 -> Sign in (or click "Enter as Demo Explorer")
-2. Dashboard -> View review count (4 Due) & Click "Computer Science Nexus"
-3. 3D Memory Palace -> Look around (Mouse), Walk (WASD), Click 3D Hotspots
-4. Concept HUD opens -> Read mnemonic and concept details
-5. Click "Start Walkthrough" -> Step sequentially through all 6 loci
-6. Click "Test Recall" / "Quiz" -> Answer questions -> View SM-2 interval updates
-7. Open "Learning Progress" -> Inspect retention rate, streak, and review schedule
+MemoraXR/
+├── backend/
+│   ├── config/          # Firebase & pluggable DB adapter (db.js)
+│   ├── controllers/     # Bundles, Concepts, Flashcards, Quiz, Study, Users, Decorations
+│   ├── middleware/      # JWT auth middleware
+│   ├── routes/          # Express REST API routes (/bundles, /study, /import, /models, ...)
+│   ├── services/        # aiService, adaptiveService, importService, modelGenService, sm2, statsService, mockStore
+│   └── server.js        # Express application entrypoint
+├── frontend/
+│   ├── css/             # Clean neutral dark study UI stylesheet
+│   ├── js/              # Modular SPA controllers (workspace, leaderboard, palace, flashcards, quiz, ...)
+│   └── index.html       # Single Page Application shell
+├── 3d_models/           # Bundled astronomy/biology GLB assets & user uploads
+├── tests/               # Unit & integration test suites
+├── .env.example         # Environment configuration template
+├── LICENSE              # MIT License
+└── package.json
 ```
-
----
-
-## 🔮 Week 3 Roadmap
-1. Dynamic 3D palace customizer with movable glTF furniture assets.
-2. Direct CRUD persistence between 3D builder UI and the REST API.
-3. Audio cues and spatial sound for mnemonics at each locus.
-4. SM-2 automatic review scheduler background daemon.

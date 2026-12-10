@@ -6,23 +6,14 @@
       "email": "mayank@memoraxr.local",
       "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
       "createdAt": "2026-08-01T08:00:00.000Z",
-      "stats": {
-        "conceptsLearned": 10,
-        "conceptsMastered": 6,
-        "currentStreak": 5,
-        "longestStreak": 12,
-        "totalReviews": 38,
-        "retentionRate": 91.2
-      },
       "passwordHash": "$2b$10$gSj8t3yz1exEzjHw/sd4DO3oTuq8sC/79vhv1nUtQkLxM8r.AhkHC"
     },
     {
-      "id": "user_001",
-      "name": "Mayank Dixit",
-      "email": "mayank@memoraxr.local",
-      "passwordHash": "$2b$10$jDtzifVVfBl.GRNLlzeI0uCFAMbT.IWV4/BaazaSWuAa8hrmbzFja",
-      "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150",
-      "createdAt": "2026-08-01T08:00:00.000Z"
+      "id": "user_peer_001",
+      "name": "Aanya Sharma",
+      "email": "aanya@memoraxr.demo",
+      "avatar": "",
+      "createdAt": "2026-08-05T08:00:00.000Z"
     }
   ],
   "palaces": [
@@ -43,7 +34,17 @@
       "trimColor": "#8B6B4A",
       "createdAt": "2026-09-01T10:00:00.000Z",
       "updatedAt": "2026-09-10T02:00:00.000Z",
-      "conceptCount": 6
+      "conceptCount": 6,
+      "visibility": "private",
+      "shareToken": "40a0236c65",
+      "goal": "",
+      "targetLevel": "intermediate",
+      "enable3D": true,
+      "tags": [
+        "astronomy"
+      ],
+      "forkCount": 0,
+      "authorName": "Mayank Dixit"
     },
     {
       "id": "palace_biology",
@@ -62,7 +63,17 @@
       "trimColor": "#6B7D5C",
       "createdAt": "2026-09-02T11:00:00.000Z",
       "updatedAt": "2026-09-10T02:00:00.000Z",
-      "conceptCount": 5
+      "conceptCount": 5,
+      "visibility": "private",
+      "shareToken": "3a875c3c2d",
+      "goal": "",
+      "targetLevel": "intermediate",
+      "enable3D": true,
+      "tags": [
+        "biology"
+      ],
+      "forkCount": 0,
+      "authorName": "Mayank Dixit"
     },
     {
       "id": "palace_1791274299842",
@@ -72,7 +83,65 @@
       "theme": "cyber_vault",
       "conceptCount": 4,
       "createdAt": "2026-10-06T08:11:39.842Z",
-      "updatedAt": "2026-10-06T08:11:39.842Z"
+      "updatedAt": "2026-10-06T08:11:39.842Z",
+      "visibility": "private",
+      "shareToken": "e5722fa8b3",
+      "goal": "",
+      "targetLevel": "intermediate",
+      "enable3D": true,
+      "tags": [
+        "cyber_vault"
+      ],
+      "forkCount": 0,
+      "authorName": "Mayank Dixit"
+    },
+    {
+      "id": "bundle_cs_algorithms",
+      "userId": "user_peer_001",
+      "authorName": "Aanya Sharma",
+      "name": "Algorithms & Data Structures Mastery",
+      "description": "Core graph algorithms, dynamic programming, trees, and asymptotic complexity designed for technical interviews and university exams.",
+      "goal": "Master core DSA patterns and pass mock coding interviews with 90%+ recall.",
+      "targetLevel": "intermediate",
+      "visibility": "global",
+      "shareToken": "4919939911",
+      "theme": "modern_study",
+      "enable3D": true,
+      "tags": [
+        "Computer Science",
+        "DSA",
+        "Graphs",
+        "Dynamic Programming"
+      ],
+      "forkCount": 28,
+      "roomWidth": 18,
+      "roomDepth": 12,
+      "roomHeight": 3.2,
+      "floorColor": "#E6E2D8",
+      "wallColor": "#F4F3EF",
+      "ceilColor": "#FAFAFA",
+      "trimColor": "#52525B",
+      "createdAt": "2026-09-04T09:00:00.000Z",
+      "updatedAt": "2026-12-10T23:27:18.896Z",
+      "conceptCount": 2
+    },
+    {
+      "id": "bundle_1796942604640_asfv",
+      "userId": "user_001",
+      "authorName": "Mayank Dixit",
+      "name": "Quantum Mechanics Vault",
+      "description": "Superposition, quantum entanglement, and wavefunctions.",
+      "goal": "",
+      "targetLevel": "intermediate",
+      "visibility": "private",
+      "shareToken": "c088c2abba",
+      "enable3D": true,
+      "tags": [],
+      "forkCount": 0,
+      "theme": "cyber_vault",
+      "conceptCount": 1,
+      "createdAt": "2026-12-10T22:43:24.640Z",
+      "updatedAt": "2026-12-10T22:43:24.640Z"
     }
   ],
   "concepts": [
@@ -108,14 +177,14 @@
         "Nuclear Fusion"
       ],
       "sm2": {
-        "repetitions": 1,
-        "easeFactor": 2.06,
-        "interval": 1,
-        "lastReviewed": "2026-10-05T11:46:04.031Z",
-        "nextReviewDate": "2026-10-06T11:46:04.031Z"
+        "repetitions": 10,
+        "easeFactor": 2.56,
+        "interval": 5699,
+        "lastReviewed": "2026-12-10T23:27:17.425Z",
+        "nextReviewDate": "2042-07-18T23:27:17.425Z"
       },
       "createdAt": "2026-09-01T10:15:00.000Z",
-      "updatedAt": "2026-10-05T11:46:04.031Z"
+      "updatedAt": "2026-12-10T23:27:17.425Z"
     },
     {
       "id": "concept_astro_002",
@@ -672,6 +741,46 @@
       },
       "createdAt": "2026-10-06T08:36:05.454Z",
       "updatedAt": "2026-10-06T08:36:05.454Z"
+    },
+    {
+      "id": "concept_1796942604648",
+      "palaceId": "bundle_1796942604640_asfv",
+      "userId": "user_001",
+      "title": "Schrodinger Wave Equation",
+      "mnemonic": "The Quantum Probability Cloud on the Central Pedestal",
+      "location": "entrance",
+      "modelUrl": "assets/models/astronomy/Sun_1_1391000.glb",
+      "modelScale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "modelRotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "position": {
+        "x": 0,
+        "y": 1.5,
+        "z": 0
+      },
+      "description": "Linear partial differential equation governing the wave function of a quantum-mechanical system.",
+      "notes": "i*hbar * d(psi)/dt = H(psi)",
+      "imageUrl": "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600&auto=format&fit=crop&q=80",
+      "tags": [
+        "Quantum",
+        "Physics"
+      ],
+      "sm2": {
+        "repetitions": 0,
+        "easeFactor": 2.5,
+        "interval": 0,
+        "lastReviewed": null,
+        "nextReviewDate": "2026-12-10T22:43:24.649Z"
+      },
+      "createdAt": "2026-12-10T22:43:24.649Z",
+      "updatedAt": "2026-12-10T22:43:24.649Z"
     }
   ],
   "decorations": [
@@ -994,6 +1103,210 @@
       "correctAnswerIndex": 0,
       "explanation": "E = hf is the fundamental quantum relationship discovered by Max Planck.",
       "createdAt": "2026-10-04T20:00:34.634Z"
+    },
+    {
+      "id": "quiz_1796942620192_vwho",
+      "userId": "user_001",
+      "palaceId": "bundle_1796942620083_8oth",
+      "topicId": "node_1796942620113_srqp",
+      "testId": "test_auto_1796942620192",
+      "question": "Which statement accurately describes \"Entropy (S)\" in Entropy & Reversible Processes?",
+      "questionType": "multiple-choice",
+      "options": [
+        "Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`).",
+        "Total entropy of an isolated system never decreases during spontaneous processes.",
+        "An unrelated mechanism not governed by Entropy (S)",
+        "An unrelated mechanism not governed by Entropy (S)"
+      ],
+      "correctAnswerIndex": 0,
+      "explanation": "Entropy (S): Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`).",
+      "createdAt": "2026-12-10T22:43:40.192Z"
+    },
+    {
+      "id": "quiz_1796942620192_ytir",
+      "userId": "user_001",
+      "palaceId": "bundle_1796942620083_8oth",
+      "topicId": "node_1796942620113_srqp",
+      "testId": "test_auto_1796942620192",
+      "question": "Which statement accurately describes \"Second Law\" in Entropy & Reversible Processes?",
+      "questionType": "multiple-choice",
+      "options": [
+        "Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`).",
+        "Total entropy of an isolated system never decreases during spontaneous processes.",
+        "An unrelated mechanism not governed by Second Law",
+        "An unrelated mechanism not governed by Second Law"
+      ],
+      "correctAnswerIndex": 1,
+      "explanation": "Second Law: Total entropy of an isolated system never decreases during spontaneous processes.",
+      "createdAt": "2026-12-10T22:43:40.192Z"
+    },
+    {
+      "id": "quiz_1796942620192_dg48",
+      "userId": "user_001",
+      "palaceId": "bundle_1796942620083_8oth",
+      "topicId": "node_1796942620113_srqp",
+      "testId": "test_auto_1796942620192",
+      "question": "Complete the statement accurately: \"**______ (S):** Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`)..\"",
+      "questionType": "multiple-choice",
+      "options": [
+        "measure",
+        "entropy",
+        "thermal",
+        "energy"
+      ],
+      "correctAnswerIndex": 1,
+      "explanation": "**Entropy (S):** Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`)..",
+      "createdAt": "2026-12-10T22:43:40.192Z"
+    },
+    {
+      "id": "quiz_1796944006742_k6dj",
+      "userId": "user_001",
+      "palaceId": "bundle_1796944006655_q1ek",
+      "topicId": "node_1796944006685_xj6v",
+      "testId": "test_auto_1796944006742",
+      "question": "Which statement accurately describes \"Entropy (S)\" in Entropy & Reversible Processes?",
+      "questionType": "multiple-choice",
+      "options": [
+        "Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`).",
+        "Total entropy of an isolated system never decreases during spontaneous processes."
+      ],
+      "correctAnswerIndex": 0,
+      "explanation": "Entropy (S): Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`).",
+      "createdAt": "2026-12-10T23:06:46.742Z"
+    },
+    {
+      "id": "quiz_1796944006742_0ieh",
+      "userId": "user_001",
+      "palaceId": "bundle_1796944006655_q1ek",
+      "topicId": "node_1796944006685_xj6v",
+      "testId": "test_auto_1796944006742",
+      "question": "Which statement accurately describes \"Second Law\" in Entropy & Reversible Processes?",
+      "questionType": "multiple-choice",
+      "options": [
+        "Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`).",
+        "Total entropy of an isolated system never decreases during spontaneous processes."
+      ],
+      "correctAnswerIndex": 1,
+      "explanation": "Second Law: Total entropy of an isolated system never decreases during spontaneous processes.",
+      "createdAt": "2026-12-10T23:06:46.742Z"
+    },
+    {
+      "id": "quiz_1796944006742_i031",
+      "userId": "user_001",
+      "palaceId": "bundle_1796944006655_q1ek",
+      "topicId": "node_1796944006685_xj6v",
+      "testId": "test_auto_1796944006742",
+      "question": "Complete the statement accurately: \"**______ (S):** Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`)..\"",
+      "questionType": "multiple-choice",
+      "options": [
+        "second",
+        "entropy",
+        "total",
+        "isolated"
+      ],
+      "correctAnswerIndex": 1,
+      "explanation": "**Entropy (S):** Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`)..",
+      "createdAt": "2026-12-10T23:06:46.742Z"
+    },
+    {
+      "id": "quiz_1796944050062_c7nc",
+      "userId": "user_001",
+      "palaceId": "bundle_1796944049984_sl45",
+      "topicId": "node_1796944050010_q48v",
+      "testId": "test_auto_1796944050062",
+      "question": "Which statement accurately describes \"Entropy (S)\" in Entropy & Reversible Processes?",
+      "questionType": "multiple-choice",
+      "options": [
+        "Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`).",
+        "Total entropy of an isolated system never decreases during spontaneous processes."
+      ],
+      "correctAnswerIndex": 0,
+      "explanation": "Entropy (S): Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`).",
+      "createdAt": "2026-12-10T23:07:30.062Z"
+    },
+    {
+      "id": "quiz_1796944050062_zs7f",
+      "userId": "user_001",
+      "palaceId": "bundle_1796944049984_sl45",
+      "topicId": "node_1796944050010_q48v",
+      "testId": "test_auto_1796944050062",
+      "question": "Which statement accurately describes \"Second Law\" in Entropy & Reversible Processes?",
+      "questionType": "multiple-choice",
+      "options": [
+        "Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`).",
+        "Total entropy of an isolated system never decreases during spontaneous processes."
+      ],
+      "correctAnswerIndex": 1,
+      "explanation": "Second Law: Total entropy of an isolated system never decreases during spontaneous processes.",
+      "createdAt": "2026-12-10T23:07:30.062Z"
+    },
+    {
+      "id": "quiz_1796944050062_wtr3",
+      "userId": "user_001",
+      "palaceId": "bundle_1796944049984_sl45",
+      "topicId": "node_1796944050010_q48v",
+      "testId": "test_auto_1796944050062",
+      "question": "Complete the statement accurately: \"**______ (S):** Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`)..\"",
+      "questionType": "multiple-choice",
+      "options": [
+        "second",
+        "entropy",
+        "total",
+        "isolated"
+      ],
+      "correctAnswerIndex": 1,
+      "explanation": "**Entropy (S):** Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`)..",
+      "createdAt": "2026-12-10T23:07:30.062Z"
+    },
+    {
+      "id": "quiz_1796945238872_dng4",
+      "userId": "user_001",
+      "palaceId": "bundle_1796945238766_wyxr",
+      "topicId": "node_1796945238801_g7aq",
+      "testId": "test_auto_1796945238872",
+      "question": "Which statement accurately describes \"Entropy (S)\" in Entropy & Reversible Processes?",
+      "questionType": "multiple-choice",
+      "options": [
+        "Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`).",
+        "Total entropy of an isolated system never decreases during spontaneous processes."
+      ],
+      "correctAnswerIndex": 0,
+      "explanation": "Entropy (S): Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`).",
+      "createdAt": "2026-12-10T23:27:18.872Z"
+    },
+    {
+      "id": "quiz_1796945238872_pwuh",
+      "userId": "user_001",
+      "palaceId": "bundle_1796945238766_wyxr",
+      "topicId": "node_1796945238801_g7aq",
+      "testId": "test_auto_1796945238872",
+      "question": "Which statement accurately describes \"Second Law\" in Entropy & Reversible Processes?",
+      "questionType": "multiple-choice",
+      "options": [
+        "Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`).",
+        "Total entropy of an isolated system never decreases during spontaneous processes."
+      ],
+      "correctAnswerIndex": 1,
+      "explanation": "Second Law: Total entropy of an isolated system never decreases during spontaneous processes.",
+      "createdAt": "2026-12-10T23:27:18.872Z"
+    },
+    {
+      "id": "quiz_1796945238872_0cks",
+      "userId": "user_001",
+      "palaceId": "bundle_1796945238766_wyxr",
+      "topicId": "node_1796945238801_g7aq",
+      "testId": "test_auto_1796945238872",
+      "question": "Complete the statement accurately: \"**______ (S):** Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`)..\"",
+      "questionType": "multiple-choice",
+      "options": [
+        "second",
+        "entropy",
+        "total",
+        "isolated"
+      ],
+      "correctAnswerIndex": 1,
+      "explanation": "**Entropy (S):** Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`)..",
+      "createdAt": "2026-12-10T23:27:18.872Z"
     }
   ],
   "customTests": [
@@ -1028,6 +1341,70 @@
       ],
       "questionCount": 3,
       "createdAt": "2026-09-10T12:30:00.000Z"
+    },
+    {
+      "id": "test_auto_1796942620192",
+      "userId": "user_001",
+      "authorName": "Mayank Dixit",
+      "title": "Entropy & Reversible Processes — Auto Practice Test",
+      "description": "Auto-generated diagnostic quiz from Entropy & Reversible Processes (local-heuristic)",
+      "palaceId": "bundle_1796942620083_8oth",
+      "topicId": "node_1796942620113_srqp",
+      "isCommunity": false,
+      "questionIds": [
+        "quiz_1796942620192_vwho",
+        "quiz_1796942620192_ytir",
+        "quiz_1796942620192_dg48"
+      ],
+      "createdAt": "2026-12-10T22:43:40.192Z"
+    },
+    {
+      "id": "test_auto_1796944006742",
+      "userId": "user_001",
+      "authorName": "Mayank Dixit",
+      "title": "Entropy & Reversible Processes — Auto Practice Test",
+      "description": "Auto-generated diagnostic quiz from Entropy & Reversible Processes (local-heuristic)",
+      "palaceId": "bundle_1796944006655_q1ek",
+      "topicId": "node_1796944006685_xj6v",
+      "isCommunity": false,
+      "questionIds": [
+        "quiz_1796944006742_k6dj",
+        "quiz_1796944006742_0ieh",
+        "quiz_1796944006742_i031"
+      ],
+      "createdAt": "2026-12-10T23:06:46.742Z"
+    },
+    {
+      "id": "test_auto_1796944050062",
+      "userId": "user_001",
+      "authorName": "Mayank Dixit",
+      "title": "Entropy & Reversible Processes — Auto Practice Test",
+      "description": "Auto-generated diagnostic quiz from Entropy & Reversible Processes (local-heuristic)",
+      "palaceId": "bundle_1796944049984_sl45",
+      "topicId": "node_1796944050010_q48v",
+      "isCommunity": false,
+      "questionIds": [
+        "quiz_1796944050062_c7nc",
+        "quiz_1796944050062_zs7f",
+        "quiz_1796944050062_wtr3"
+      ],
+      "createdAt": "2026-12-10T23:07:30.062Z"
+    },
+    {
+      "id": "test_auto_1796945238872",
+      "userId": "user_001",
+      "authorName": "Mayank Dixit",
+      "title": "Entropy & Reversible Processes — Auto Practice Test",
+      "description": "Auto-generated diagnostic quiz from Entropy & Reversible Processes (local-heuristic)",
+      "palaceId": "bundle_1796945238766_wyxr",
+      "topicId": "node_1796945238801_g7aq",
+      "isCommunity": false,
+      "questionIds": [
+        "quiz_1796945238872_dng4",
+        "quiz_1796945238872_pwuh",
+        "quiz_1796945238872_0cks"
+      ],
+      "createdAt": "2026-12-10T23:27:18.872Z"
     }
   ],
   "flashcards": [
@@ -1208,6 +1585,502 @@
       },
       "createdAt": "2026-09-02T11:30:00.000Z",
       "updatedAt": "2026-09-09T15:00:00.000Z"
+    },
+    {
+      "id": "fc_global_cs_001",
+      "userId": "user_peer_001",
+      "palaceId": "bundle_cs_algorithms",
+      "topicId": "node_cs_topic_bs",
+      "front": "What is the key condition required to apply Binary Search on an answer space?",
+      "back": "Monotonicity: if predicate P(x) is false/true, all values on one side satisfy the same condition.",
+      "hint": "Think monotonic predicate",
+      "tags": [
+        "Algorithms",
+        "Binary Search"
+      ],
+      "sm2": {
+        "repetitions": 0,
+        "easeFactor": 2.5,
+        "interval": 0,
+        "lastReviewed": null,
+        "nextReviewDate": "2026-12-10T22:43:23.551Z"
+      },
+      "createdAt": "2026-09-04T09:10:00.000Z",
+      "updatedAt": "2026-09-04T09:10:00.000Z"
+    },
+    {
+      "id": "fc_global_cs_002",
+      "userId": "user_peer_001",
+      "palaceId": "bundle_cs_algorithms",
+      "topicId": "node_cs_topic_dp",
+      "front": "What are the two defining properties of a Dynamic Programming problem?",
+      "back": "1) Optimal Substructure and 2) Overlapping Subproblems.",
+      "hint": "Substructure + Subproblems",
+      "tags": [
+        "Algorithms",
+        "Dynamic Programming"
+      ],
+      "sm2": {
+        "repetitions": 0,
+        "easeFactor": 2.5,
+        "interval": 0,
+        "lastReviewed": null,
+        "nextReviewDate": "2026-12-10T22:43:23.551Z"
+      },
+      "createdAt": "2026-09-04T09:20:00.000Z",
+      "updatedAt": "2026-09-04T09:20:00.000Z"
+    },
+    {
+      "id": "fc_1796942620187_ubv5",
+      "userId": "user_001",
+      "palaceId": "bundle_1796942620083_8oth",
+      "conceptId": null,
+      "topicId": "node_1796942620113_srqp",
+      "front": "In Entropy & Reversible Processes, what is the role or definition of \"Entropy (S)\"?",
+      "back": "Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`).",
+      "hint": "Key concept: Entropy (S)",
+      "tags": [
+        "Entropy & Reversible Processes"
+      ],
+      "sm2": {
+        "repetitions": 0,
+        "easeFactor": 2.5,
+        "interval": 0,
+        "lastReviewed": null,
+        "nextReviewDate": "2026-12-10T22:43:40.187Z"
+      },
+      "createdAt": "2026-12-10T22:43:40.187Z",
+      "updatedAt": "2026-12-10T22:43:40.187Z"
+    },
+    {
+      "id": "fc_1796942620187_xhnb",
+      "userId": "user_001",
+      "palaceId": "bundle_1796942620083_8oth",
+      "conceptId": null,
+      "topicId": "node_1796942620113_srqp",
+      "front": "In Entropy & Reversible Processes, what is the role or definition of \"Second Law\"?",
+      "back": "Total entropy of an isolated system never decreases during spontaneous processes.",
+      "hint": "Key concept: Second Law",
+      "tags": [
+        "Entropy & Reversible Processes"
+      ],
+      "sm2": {
+        "repetitions": 0,
+        "easeFactor": 2.5,
+        "interval": 0,
+        "lastReviewed": null,
+        "nextReviewDate": "2026-12-10T22:43:40.187Z"
+      },
+      "createdAt": "2026-12-10T22:43:40.187Z",
+      "updatedAt": "2026-12-10T22:43:40.187Z"
+    },
+    {
+      "id": "fc_1796942620187_hk55",
+      "userId": "user_001",
+      "palaceId": "bundle_1796942620083_8oth",
+      "conceptId": null,
+      "topicId": "node_1796942620113_srqp",
+      "front": "Fill in the missing term (Entropy & Reversible Processes): **________ (S):** Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`)..",
+      "back": "entropy — **Entropy (S):** Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`)..",
+      "hint": "Starts with \"EN...\" (7 letters)",
+      "tags": [
+        "Entropy & Reversible Processes",
+        "entropy"
+      ],
+      "sm2": {
+        "repetitions": 0,
+        "easeFactor": 2.5,
+        "interval": 0,
+        "lastReviewed": null,
+        "nextReviewDate": "2026-12-10T22:43:40.187Z"
+      },
+      "createdAt": "2026-12-10T22:43:40.187Z",
+      "updatedAt": "2026-12-10T22:43:40.187Z"
+    },
+    {
+      "id": "fc_1796942620219_07qb",
+      "userId": "user_001",
+      "palaceId": "bundle_1796942620213_569h",
+      "conceptId": null,
+      "topicId": "node_1796942620216_ey52",
+      "front": "What is the key condition required to apply Binary Search on an answer space?",
+      "back": "Monotonicity: if predicate P(x) is false/true, all values on one side satisfy the same condition.",
+      "hint": "Think monotonic predicate",
+      "tags": [
+        "Algorithms",
+        "Binary Search"
+      ],
+      "sm2": {
+        "repetitions": 0,
+        "easeFactor": 2.5,
+        "interval": 0,
+        "lastReviewed": null,
+        "nextReviewDate": "2026-12-10T22:43:40.219Z"
+      },
+      "createdAt": "2026-12-10T22:43:40.219Z",
+      "updatedAt": "2026-12-10T22:43:40.219Z"
+    },
+    {
+      "id": "fc_1796942620219_rbxu",
+      "userId": "user_001",
+      "palaceId": "bundle_1796942620213_569h",
+      "conceptId": null,
+      "topicId": "node_1796942620217_b5qv",
+      "front": "What are the two defining properties of a Dynamic Programming problem?",
+      "back": "1) Optimal Substructure and 2) Overlapping Subproblems.",
+      "hint": "Substructure + Subproblems",
+      "tags": [
+        "Algorithms",
+        "Dynamic Programming"
+      ],
+      "sm2": {
+        "repetitions": 0,
+        "easeFactor": 2.5,
+        "interval": 0,
+        "lastReviewed": null,
+        "nextReviewDate": "2026-12-10T22:43:40.219Z"
+      },
+      "createdAt": "2026-12-10T22:43:40.219Z",
+      "updatedAt": "2026-12-10T22:43:40.219Z"
+    },
+    {
+      "id": "fc_1796944006738_5g1r",
+      "userId": "user_001",
+      "palaceId": "bundle_1796944006655_q1ek",
+      "conceptId": null,
+      "topicId": "node_1796944006685_xj6v",
+      "front": "In Entropy & Reversible Processes, what is the role or definition of \"Entropy (S)\"?",
+      "back": "Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`).",
+      "hint": "Key concept: Entropy (S)",
+      "tags": [
+        "Entropy & Reversible Processes"
+      ],
+      "sm2": {
+        "repetitions": 0,
+        "easeFactor": 2.5,
+        "interval": 0,
+        "lastReviewed": null,
+        "nextReviewDate": "2026-12-10T23:06:46.738Z"
+      },
+      "createdAt": "2026-12-10T23:06:46.738Z",
+      "updatedAt": "2026-12-10T23:06:46.738Z"
+    },
+    {
+      "id": "fc_1796944006738_bsj7",
+      "userId": "user_001",
+      "palaceId": "bundle_1796944006655_q1ek",
+      "conceptId": null,
+      "topicId": "node_1796944006685_xj6v",
+      "front": "In Entropy & Reversible Processes, what is the role or definition of \"Second Law\"?",
+      "back": "Total entropy of an isolated system never decreases during spontaneous processes.",
+      "hint": "Key concept: Second Law",
+      "tags": [
+        "Entropy & Reversible Processes"
+      ],
+      "sm2": {
+        "repetitions": 0,
+        "easeFactor": 2.5,
+        "interval": 0,
+        "lastReviewed": null,
+        "nextReviewDate": "2026-12-10T23:06:46.738Z"
+      },
+      "createdAt": "2026-12-10T23:06:46.738Z",
+      "updatedAt": "2026-12-10T23:06:46.738Z"
+    },
+    {
+      "id": "fc_1796944006738_3tru",
+      "userId": "user_001",
+      "palaceId": "bundle_1796944006655_q1ek",
+      "conceptId": null,
+      "topicId": "node_1796944006685_xj6v",
+      "front": "Fill in the missing term (Entropy & Reversible Processes): **________ (S):** Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`)..",
+      "back": "entropy — **Entropy (S):** Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`)..",
+      "hint": "Starts with \"EN...\" (7 letters)",
+      "tags": [
+        "Entropy & Reversible Processes",
+        "entropy"
+      ],
+      "sm2": {
+        "repetitions": 0,
+        "easeFactor": 2.5,
+        "interval": 0,
+        "lastReviewed": null,
+        "nextReviewDate": "2026-12-10T23:06:46.738Z"
+      },
+      "createdAt": "2026-12-10T23:06:46.738Z",
+      "updatedAt": "2026-12-10T23:06:46.738Z"
+    },
+    {
+      "id": "fc_1796944006768_zncy",
+      "userId": "user_001",
+      "palaceId": "bundle_1796944006762_1uzs",
+      "conceptId": null,
+      "topicId": "node_1796944006764_7jht",
+      "front": "What is the key condition required to apply Binary Search on an answer space?",
+      "back": "Monotonicity: if predicate P(x) is false/true, all values on one side satisfy the same condition.",
+      "hint": "Think monotonic predicate",
+      "tags": [
+        "Algorithms",
+        "Binary Search"
+      ],
+      "sm2": {
+        "repetitions": 0,
+        "easeFactor": 2.5,
+        "interval": 0,
+        "lastReviewed": null,
+        "nextReviewDate": "2026-12-10T23:06:46.768Z"
+      },
+      "createdAt": "2026-12-10T23:06:46.768Z",
+      "updatedAt": "2026-12-10T23:06:46.768Z"
+    },
+    {
+      "id": "fc_1796944006768_n1pa",
+      "userId": "user_001",
+      "palaceId": "bundle_1796944006762_1uzs",
+      "conceptId": null,
+      "topicId": "node_1796944006765_jy04",
+      "front": "What are the two defining properties of a Dynamic Programming problem?",
+      "back": "1) Optimal Substructure and 2) Overlapping Subproblems.",
+      "hint": "Substructure + Subproblems",
+      "tags": [
+        "Algorithms",
+        "Dynamic Programming"
+      ],
+      "sm2": {
+        "repetitions": 0,
+        "easeFactor": 2.5,
+        "interval": 0,
+        "lastReviewed": null,
+        "nextReviewDate": "2026-12-10T23:06:46.768Z"
+      },
+      "createdAt": "2026-12-10T23:06:46.768Z",
+      "updatedAt": "2026-12-10T23:06:46.768Z"
+    },
+    {
+      "id": "fc_1796944050058_hm33",
+      "userId": "user_001",
+      "palaceId": "bundle_1796944049984_sl45",
+      "conceptId": null,
+      "topicId": "node_1796944050010_q48v",
+      "front": "In Entropy & Reversible Processes, what is the role or definition of \"Entropy (S)\"?",
+      "back": "Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`).",
+      "hint": "Key concept: Entropy (S)",
+      "tags": [
+        "Entropy & Reversible Processes"
+      ],
+      "sm2": {
+        "repetitions": 0,
+        "easeFactor": 2.5,
+        "interval": 0,
+        "lastReviewed": null,
+        "nextReviewDate": "2026-12-10T23:07:30.058Z"
+      },
+      "createdAt": "2026-12-10T23:07:30.058Z",
+      "updatedAt": "2026-12-10T23:07:30.058Z"
+    },
+    {
+      "id": "fc_1796944050058_0sfj",
+      "userId": "user_001",
+      "palaceId": "bundle_1796944049984_sl45",
+      "conceptId": null,
+      "topicId": "node_1796944050010_q48v",
+      "front": "In Entropy & Reversible Processes, what is the role or definition of \"Second Law\"?",
+      "back": "Total entropy of an isolated system never decreases during spontaneous processes.",
+      "hint": "Key concept: Second Law",
+      "tags": [
+        "Entropy & Reversible Processes"
+      ],
+      "sm2": {
+        "repetitions": 0,
+        "easeFactor": 2.5,
+        "interval": 0,
+        "lastReviewed": null,
+        "nextReviewDate": "2026-12-10T23:07:30.058Z"
+      },
+      "createdAt": "2026-12-10T23:07:30.058Z",
+      "updatedAt": "2026-12-10T23:07:30.058Z"
+    },
+    {
+      "id": "fc_1796944050058_y09z",
+      "userId": "user_001",
+      "palaceId": "bundle_1796944049984_sl45",
+      "conceptId": null,
+      "topicId": "node_1796944050010_q48v",
+      "front": "Fill in the missing term (Entropy & Reversible Processes): **________ (S):** Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`)..",
+      "back": "entropy — **Entropy (S):** Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`)..",
+      "hint": "Starts with \"EN...\" (7 letters)",
+      "tags": [
+        "Entropy & Reversible Processes",
+        "entropy"
+      ],
+      "sm2": {
+        "repetitions": 0,
+        "easeFactor": 2.5,
+        "interval": 0,
+        "lastReviewed": null,
+        "nextReviewDate": "2026-12-10T23:07:30.058Z"
+      },
+      "createdAt": "2026-12-10T23:07:30.058Z",
+      "updatedAt": "2026-12-10T23:07:30.058Z"
+    },
+    {
+      "id": "fc_1796944050085_59w3",
+      "userId": "user_001",
+      "palaceId": "bundle_1796944050080_zzkb",
+      "conceptId": null,
+      "topicId": "node_1796944050082_2hdp",
+      "front": "What is the key condition required to apply Binary Search on an answer space?",
+      "back": "Monotonicity: if predicate P(x) is false/true, all values on one side satisfy the same condition.",
+      "hint": "Think monotonic predicate",
+      "tags": [
+        "Algorithms",
+        "Binary Search"
+      ],
+      "sm2": {
+        "repetitions": 0,
+        "easeFactor": 2.5,
+        "interval": 0,
+        "lastReviewed": null,
+        "nextReviewDate": "2026-12-10T23:07:30.085Z"
+      },
+      "createdAt": "2026-12-10T23:07:30.085Z",
+      "updatedAt": "2026-12-10T23:07:30.085Z"
+    },
+    {
+      "id": "fc_1796944050085_f36q",
+      "userId": "user_001",
+      "palaceId": "bundle_1796944050080_zzkb",
+      "conceptId": null,
+      "topicId": "node_1796944050083_jhar",
+      "front": "What are the two defining properties of a Dynamic Programming problem?",
+      "back": "1) Optimal Substructure and 2) Overlapping Subproblems.",
+      "hint": "Substructure + Subproblems",
+      "tags": [
+        "Algorithms",
+        "Dynamic Programming"
+      ],
+      "sm2": {
+        "repetitions": 0,
+        "easeFactor": 2.5,
+        "interval": 0,
+        "lastReviewed": null,
+        "nextReviewDate": "2026-12-10T23:07:30.085Z"
+      },
+      "createdAt": "2026-12-10T23:07:30.085Z",
+      "updatedAt": "2026-12-10T23:07:30.085Z"
+    },
+    {
+      "id": "fc_1796945238867_lp8s",
+      "userId": "user_001",
+      "palaceId": "bundle_1796945238766_wyxr",
+      "conceptId": null,
+      "topicId": "node_1796945238801_g7aq",
+      "front": "In Entropy & Reversible Processes, what is the role or definition of \"Entropy (S)\"?",
+      "back": "Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`).",
+      "hint": "Key concept: Entropy (S)",
+      "tags": [
+        "Entropy & Reversible Processes"
+      ],
+      "sm2": {
+        "repetitions": 0,
+        "easeFactor": 2.5,
+        "interval": 0,
+        "lastReviewed": null,
+        "nextReviewDate": "2026-12-10T23:27:18.867Z"
+      },
+      "createdAt": "2026-12-10T23:27:18.867Z",
+      "updatedAt": "2026-12-10T23:27:18.867Z"
+    },
+    {
+      "id": "fc_1796945238867_ksvk",
+      "userId": "user_001",
+      "palaceId": "bundle_1796945238766_wyxr",
+      "conceptId": null,
+      "topicId": "node_1796945238801_g7aq",
+      "front": "In Entropy & Reversible Processes, what is the role or definition of \"Second Law\"?",
+      "back": "Total entropy of an isolated system never decreases during spontaneous processes.",
+      "hint": "Key concept: Second Law",
+      "tags": [
+        "Entropy & Reversible Processes"
+      ],
+      "sm2": {
+        "repetitions": 0,
+        "easeFactor": 2.5,
+        "interval": 0,
+        "lastReviewed": null,
+        "nextReviewDate": "2026-12-10T23:27:18.867Z"
+      },
+      "createdAt": "2026-12-10T23:27:18.867Z",
+      "updatedAt": "2026-12-10T23:27:18.867Z"
+    },
+    {
+      "id": "fc_1796945238867_th9h",
+      "userId": "user_001",
+      "palaceId": "bundle_1796945238766_wyxr",
+      "conceptId": null,
+      "topicId": "node_1796945238801_g7aq",
+      "front": "Fill in the missing term (Entropy & Reversible Processes): **________ (S):** Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`)..",
+      "back": "entropy — **Entropy (S):** Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`)..",
+      "hint": "Starts with \"EN...\" (7 letters)",
+      "tags": [
+        "Entropy & Reversible Processes",
+        "entropy"
+      ],
+      "sm2": {
+        "repetitions": 0,
+        "easeFactor": 2.5,
+        "interval": 0,
+        "lastReviewed": null,
+        "nextReviewDate": "2026-12-10T23:27:18.867Z"
+      },
+      "createdAt": "2026-12-10T23:27:18.867Z",
+      "updatedAt": "2026-12-10T23:27:18.867Z"
+    },
+    {
+      "id": "fc_1796945238895_1kx3",
+      "userId": "user_001",
+      "palaceId": "bundle_1796945238891_h8s2",
+      "conceptId": null,
+      "topicId": "node_1796945238893_yo87",
+      "front": "What is the key condition required to apply Binary Search on an answer space?",
+      "back": "Monotonicity: if predicate P(x) is false/true, all values on one side satisfy the same condition.",
+      "hint": "Think monotonic predicate",
+      "tags": [
+        "Algorithms",
+        "Binary Search"
+      ],
+      "sm2": {
+        "repetitions": 0,
+        "easeFactor": 2.5,
+        "interval": 0,
+        "lastReviewed": null,
+        "nextReviewDate": "2026-12-10T23:27:18.896Z"
+      },
+      "createdAt": "2026-12-10T23:27:18.896Z",
+      "updatedAt": "2026-12-10T23:27:18.896Z"
+    },
+    {
+      "id": "fc_1796945238896_w7tj",
+      "userId": "user_001",
+      "palaceId": "bundle_1796945238891_h8s2",
+      "conceptId": null,
+      "topicId": "node_1796945238894_ltiu",
+      "front": "What are the two defining properties of a Dynamic Programming problem?",
+      "back": "1) Optimal Substructure and 2) Overlapping Subproblems.",
+      "hint": "Substructure + Subproblems",
+      "tags": [
+        "Algorithms",
+        "Dynamic Programming"
+      ],
+      "sm2": {
+        "repetitions": 0,
+        "easeFactor": 2.5,
+        "interval": 0,
+        "lastReviewed": null,
+        "nextReviewDate": "2026-12-10T23:27:18.896Z"
+      },
+      "createdAt": "2026-12-10T23:27:18.896Z",
+      "updatedAt": "2026-12-10T23:27:18.896Z"
     }
   ],
   "testSubmissions": [
@@ -1667,6 +2540,702 @@
       "easeFactor": 2.18,
       "interval": 1,
       "reviewedAt": "2026-10-06T09:25:42.662Z"
+    },
+    {
+      "id": "rev_1796942604664",
+      "userId": "user_001",
+      "conceptId": "concept_astro_001",
+      "quality": 5,
+      "repetitions": 2,
+      "easeFactor": 2.16,
+      "interval": 6,
+      "reviewedAt": "2026-12-10T22:43:24.664Z"
+    },
+    {
+      "id": "rev_1796942618781",
+      "userId": "user_001",
+      "conceptId": "concept_astro_001",
+      "quality": 5,
+      "repetitions": 3,
+      "easeFactor": 2.26,
+      "interval": 13,
+      "reviewedAt": "2026-12-10T22:43:38.781Z"
+    },
+    {
+      "id": "rev_1796942618788_f8g7v",
+      "userId": "user_001",
+      "conceptId": "concept_astro_001",
+      "quality": 4,
+      "repetitions": 4,
+      "easeFactor": 2.26,
+      "interval": 29,
+      "reviewedAt": "2026-12-10T22:43:38.788Z"
+    },
+    {
+      "id": "rev_1796944005316",
+      "userId": "user_001",
+      "conceptId": "concept_astro_001",
+      "quality": 5,
+      "repetitions": 5,
+      "easeFactor": 2.36,
+      "interval": 66,
+      "reviewedAt": "2026-12-10T23:06:45.316Z"
+    },
+    {
+      "id": "rev_1796944005322_fc2er",
+      "userId": "user_001",
+      "conceptId": "concept_astro_001",
+      "quality": 4,
+      "repetitions": 6,
+      "easeFactor": 2.36,
+      "interval": 156,
+      "reviewedAt": "2026-12-10T23:06:45.322Z"
+    },
+    {
+      "id": "rev_1796944048640",
+      "userId": "user_001",
+      "conceptId": "concept_astro_001",
+      "quality": 5,
+      "repetitions": 7,
+      "easeFactor": 2.46,
+      "interval": 368,
+      "reviewedAt": "2026-12-10T23:07:28.640Z"
+    },
+    {
+      "id": "rev_1796944048646_h6d4l",
+      "userId": "user_001",
+      "conceptId": "concept_astro_001",
+      "quality": 4,
+      "repetitions": 8,
+      "easeFactor": 2.46,
+      "interval": 905,
+      "reviewedAt": "2026-12-10T23:07:28.646Z"
+    },
+    {
+      "id": "rev_1796945237418",
+      "userId": "user_001",
+      "conceptId": "concept_astro_001",
+      "quality": 5,
+      "repetitions": 9,
+      "easeFactor": 2.56,
+      "interval": 2226,
+      "reviewedAt": "2026-12-10T23:27:17.418Z"
+    },
+    {
+      "id": "rev_1796945237425_uoeuk",
+      "userId": "user_001",
+      "conceptId": "concept_astro_001",
+      "quality": 4,
+      "repetitions": 10,
+      "easeFactor": 2.56,
+      "interval": 5699,
+      "reviewedAt": "2026-12-10T23:27:17.425Z"
+    }
+  ],
+  "bundleNodes": [
+    {
+      "id": "node_astro_subj",
+      "bundleId": "palace_astronomy",
+      "userId": "user_001",
+      "parentId": null,
+      "nodeType": "subject",
+      "title": "Astrophysics & Planetary Science",
+      "summary": "Stellar evolution, planetary geodynamo systems, orbital mechanics, and relativistic gravity.",
+      "contentMarkdown": "# Astrophysics & Planetary Science\n\nThis bundle covers stellar energy production, planetary magnetic protection, tidal orbital mechanics, and general relativity.",
+      "order": 1,
+      "masteryScore": 72,
+      "feynmanScore": null,
+      "misconceptions": [],
+      "tags": [
+        "Astrophysics"
+      ],
+      "createdAt": "2026-09-01T10:00:00.000Z",
+      "updatedAt": "2026-09-01T10:00:00.000Z"
+    },
+    {
+      "id": "node_astro_unit1",
+      "bundleId": "palace_astronomy",
+      "userId": "user_001",
+      "parentId": "node_astro_subj",
+      "nodeType": "unit",
+      "title": "Unit 1: Stellar & Planetary Dynamics",
+      "summary": "How stars generate energy and how planets shield atmospheres.",
+      "contentMarkdown": "## Unit 1: Stellar & Planetary Dynamics\n\nFocuses on solar fusion and Earth's magnetosphere.",
+      "order": 1,
+      "masteryScore": 78,
+      "feynmanScore": null,
+      "misconceptions": [],
+      "tags": [
+        "Solar Physics",
+        "Geophysics"
+      ],
+      "createdAt": "2026-09-01T10:05:00.000Z",
+      "updatedAt": "2026-09-01T10:05:00.000Z"
+    },
+    {
+      "id": "node_astro_chap1",
+      "bundleId": "palace_astronomy",
+      "userId": "user_001",
+      "parentId": "node_astro_unit1",
+      "nodeType": "chapter",
+      "title": "Chapter 1: Solar Core & Magnetosphere",
+      "summary": "Proton-proton chain fusion and Earth's convective liquid outer core.",
+      "contentMarkdown": "### Chapter 1 Overview\n\nUnderstand how solar fusion energy interacts with planetary magnetic fields.",
+      "order": 1,
+      "masteryScore": 80,
+      "feynmanScore": null,
+      "misconceptions": [],
+      "tags": [
+        "Nuclear Fusion",
+        "Magnetosphere"
+      ],
+      "createdAt": "2026-09-01T10:10:00.000Z",
+      "updatedAt": "2026-09-01T10:10:00.000Z"
+    },
+    {
+      "id": "node_astro_topic_sun",
+      "bundleId": "palace_astronomy",
+      "userId": "user_001",
+      "parentId": "node_astro_chap1",
+      "nodeType": "topic",
+      "linkedConceptId": "concept_astro_001",
+      "title": "The Sun: Proton-Proton Chain & Corona",
+      "summary": "Thermonuclear hydrogen-to-helium fusion at 15.7 million K and coronal magnetic heating.",
+      "contentMarkdown": "# Proton-Proton Chain Fusion\n\n- **Core Temperature:** ~1.57 × 10^7 K\n- **Mass Conversion:** 600 million metric tons of hydrogen fuse into helium every second.\n- **Corona Paradox:** The outer solar corona reaches millions of Kelvin due to magnetic reconnection and Alfven waves.\n\n## Key Equations & Facts\n- Net reaction converts 4 protons into 1 Helium-4 nucleus, 2 positrons, 2 electron neutrinos, and gamma-ray photons.\n- Luminosity: 3.828 × 10^26 W.",
+      "levelExplanations": {
+        "beginner": "Think of the Sun's core like an ultra-dense pressure cooker where hydrogen atoms smash together so hard they fuse into helium, releasing light and heat.",
+        "standard": "At 15.7M K, quantum tunneling allows protons to overcome Coulomb repulsion via the p-p chain, releasing binding energy as gamma rays.",
+        "technical": "The p-p I branch dominates solar output (~85%), proceeding via p+p -> d + e+ + nu_e (weak interaction bottleneck), d+p -> He-3 + gamma, and He-3 + He-3 -> He-4 + 2p."
+      },
+      "order": 1,
+      "masteryScore": 85,
+      "feynmanScore": 82,
+      "misconceptions": [
+        "Assuming fusion happens on the surface rather than the dense core"
+      ],
+      "tags": [
+        "Astrophysics",
+        "Nuclear Fusion"
+      ],
+      "createdAt": "2026-09-01T10:15:00.000Z",
+      "updatedAt": "2026-09-08T09:00:00.000Z"
+    },
+    {
+      "id": "node_astro_topic_earth",
+      "bundleId": "palace_astronomy",
+      "userId": "user_001",
+      "parentId": "node_astro_chap1",
+      "nodeType": "topic",
+      "linkedConceptId": "concept_astro_002",
+      "title": "Earth: Geodynamo & Magnetosphere",
+      "summary": "Convective liquid iron-nickel outer core currents deflecting solar wind.",
+      "contentMarkdown": "# Earth's Geodynamo\n\n- **Source:** Convective currents of liquid iron and nickel in the outer core combined with Earth's Coriolis rotation.\n- **Protection:** Creates a dipole magnetosphere that deflects charged solar wind particles into the Van Allen radiation belts.\n- **Axial Tilt:** 23.44 degrees drives seasonal insolation cycles.",
+      "order": 2,
+      "masteryScore": 70,
+      "feynmanScore": null,
+      "misconceptions": [],
+      "tags": [
+        "Geophysics",
+        "Magnetosphere"
+      ],
+      "createdAt": "2026-09-01T10:30:00.000Z",
+      "updatedAt": "2026-09-09T11:00:00.000Z"
+    },
+    {
+      "id": "node_astro_unit2",
+      "bundleId": "palace_astronomy",
+      "userId": "user_001",
+      "parentId": "node_astro_subj",
+      "nodeType": "unit",
+      "title": "Unit 2: Orbits & Relativistic Spacetime",
+      "summary": "Tidal locking, planetary rings, and Schwarzschild horizons.",
+      "contentMarkdown": "## Unit 2: Orbits & Relativistic Spacetime\n\nCovers gravitational tidal locking, Roche limit rings, and black hole event horizons.",
+      "order": 2,
+      "masteryScore": 60,
+      "feynmanScore": null,
+      "misconceptions": [],
+      "tags": [
+        "Orbital Mechanics",
+        "General Relativity"
+      ],
+      "createdAt": "2026-09-01T10:40:00.000Z",
+      "updatedAt": "2026-09-01T10:40:00.000Z"
+    },
+    {
+      "id": "node_astro_topic_moon",
+      "bundleId": "palace_astronomy",
+      "userId": "user_001",
+      "parentId": "node_astro_unit2",
+      "nodeType": "topic",
+      "linkedConceptId": "concept_astro_003",
+      "title": "The Moon: Tidal Locking & Regolith",
+      "summary": "1:1 synchronous rotation (27.3 days) and impact-pulverized basaltic regolith.",
+      "contentMarkdown": "# Tidal Locking & Lunar Regolith\n\n- **Synchronous Rotation:** Tidal torque dissipated rotational energy until rotational period matched orbital period (27.3 days).\n- **Regolith:** Sharp, unweathered pulverized rock created by micrometeorite impacts without wind or water erosion.",
+      "order": 1,
+      "masteryScore": 55,
+      "feynmanScore": null,
+      "misconceptions": [],
+      "tags": [
+        "Lunar Science",
+        "Tides"
+      ],
+      "createdAt": "2026-09-01T10:45:00.000Z",
+      "updatedAt": "2026-09-09T14:00:00.000Z"
+    },
+    {
+      "id": "node_astro_topic_bh",
+      "bundleId": "palace_astronomy",
+      "userId": "user_001",
+      "parentId": "node_astro_unit2",
+      "nodeType": "topic",
+      "linkedConceptId": "concept_astro_005",
+      "title": "Black Holes: Schwarzschild Radius & Event Horizon",
+      "summary": "Spacetime curvature where escape velocity equals c (Rs = 2GM/c^2).",
+      "contentMarkdown": "# Event Horizon & Schwarzschild Radius\n\n- **Formula:** `Rs = 2GM / c^2`\n- **Meaning:** The boundary around a non-rotating mass beyond which no light or causal signal can escape.\n- **Accretion Disk:** Infalling matter heats up via relativistic friction and emits X-rays.",
+      "order": 2,
+      "masteryScore": 45,
+      "feynmanScore": null,
+      "misconceptions": [],
+      "tags": [
+        "General Relativity",
+        "Black Holes"
+      ],
+      "createdAt": "2026-09-01T11:30:00.000Z",
+      "updatedAt": "2026-09-01T11:30:00.000Z"
+    },
+    {
+      "id": "node_bio_subj",
+      "bundleId": "palace_biology",
+      "userId": "user_001",
+      "parentId": null,
+      "nodeType": "subject",
+      "title": "Molecular & Systems Biology",
+      "summary": "DNA base-pairing stability, neuronal saltatory conduction, cardiac pacemaker physiology, and alveolar surfactant.",
+      "contentMarkdown": "# Molecular & Systems Biology\n\nConnects molecular genetics with neurophysiology and cardiopulmonary systems.",
+      "order": 1,
+      "masteryScore": 76,
+      "feynmanScore": null,
+      "misconceptions": [],
+      "tags": [
+        "Biology"
+      ],
+      "createdAt": "2026-09-02T10:00:00.000Z",
+      "updatedAt": "2026-09-02T10:00:00.000Z"
+    },
+    {
+      "id": "node_bio_unit1",
+      "bundleId": "palace_biology",
+      "userId": "user_001",
+      "parentId": "node_bio_subj",
+      "nodeType": "unit",
+      "title": "Unit 1: Genetics & Neurophysiology",
+      "summary": "Hydrogen bond stability in DNA and action potential propagation.",
+      "contentMarkdown": "## Unit 1: Genetics & Neurophysiology\n\nCovers nucleic acid structure and myelinated axon conduction.",
+      "order": 1,
+      "masteryScore": 80,
+      "feynmanScore": null,
+      "misconceptions": [],
+      "tags": [
+        "Genetics",
+        "Neuroscience"
+      ],
+      "createdAt": "2026-09-02T10:15:00.000Z",
+      "updatedAt": "2026-09-02T10:15:00.000Z"
+    },
+    {
+      "id": "node_bio_topic_dna",
+      "bundleId": "palace_biology",
+      "userId": "user_001",
+      "parentId": "node_bio_unit1",
+      "nodeType": "topic",
+      "linkedConceptId": "concept_bio_001",
+      "title": "DNA Double Helix & GC Thermal Stability",
+      "summary": "G-C pairs form 3 hydrogen bonds versus 2 for A-T pairs, increasing melting temperature.",
+      "contentMarkdown": "# DNA Base-Pairing & Stability\n\n- **Complementarity:** Adenine pairs with Thymine (2 hydrogen bonds); Guanine pairs with Cytosine (3 hydrogen bonds).\n- **Thermal Stability:** Higher GC-content requires higher temperature (Tm) to denature the double helix, reinforced by base-stacking interactions.",
+      "order": 1,
+      "masteryScore": 90,
+      "feynmanScore": null,
+      "misconceptions": [],
+      "tags": [
+        "Genetics",
+        "Molecular Biology"
+      ],
+      "createdAt": "2026-09-02T10:20:00.000Z",
+      "updatedAt": "2026-09-05T08:00:00.000Z"
+    },
+    {
+      "id": "node_bio_topic_neuron",
+      "bundleId": "palace_biology",
+      "userId": "user_001",
+      "parentId": "node_bio_unit1",
+      "nodeType": "topic",
+      "linkedConceptId": "concept_bio_002",
+      "title": "Neurons & Saltatory Conduction",
+      "summary": "Myelin insulation forces Na+ depolarization waves to leap between Nodes of Ranvier.",
+      "contentMarkdown": "# Saltatory Conduction\n\n- **Myelin Sheath:** Formed by Schwann cells (PNS) or oligodendrocytes (CNS), acting as an electrical insulator.\n- **Nodes of Ranvier:** Unmyelinated gaps dense with voltage-gated Na+ channels.\n- **Speedup:** Action potentials jump node-to-node (saltatory conduction), reaching speeds >100 m/s while conserving ATP.",
+      "order": 2,
+      "masteryScore": 68,
+      "feynmanScore": null,
+      "misconceptions": [],
+      "tags": [
+        "Neuroscience",
+        "Electrophysiology"
+      ],
+      "createdAt": "2026-09-02T10:30:00.000Z",
+      "updatedAt": "2026-09-08T11:00:00.000Z"
+    },
+    {
+      "id": "node_cs_subj",
+      "bundleId": "bundle_cs_algorithms",
+      "userId": "user_peer_001",
+      "parentId": null,
+      "nodeType": "subject",
+      "title": "Algorithms & Complexity",
+      "summary": "Asymptotic analysis, divide-and-conquer, graph traversal, and dynamic programming.",
+      "contentMarkdown": "# Algorithms & Complexity\n\nStructured study notes for core algorithms.",
+      "order": 1,
+      "masteryScore": 0,
+      "feynmanScore": null,
+      "misconceptions": [],
+      "tags": [
+        "Algorithms",
+        "CS"
+      ],
+      "createdAt": "2026-09-04T09:00:00.000Z",
+      "updatedAt": "2026-09-04T09:00:00.000Z"
+    },
+    {
+      "id": "node_cs_topic_bs",
+      "bundleId": "bundle_cs_algorithms",
+      "userId": "user_peer_001",
+      "parentId": "node_cs_subj",
+      "nodeType": "topic",
+      "title": "Binary Search & Monotonic Predicates",
+      "summary": "O(log n) search by halving a sorted or monotonic search space.",
+      "contentMarkdown": "# Binary Search\n\n- **Precondition:** Sorted array or monotonic boolean predicate `P(x)`.\n- **Invariant:** Maintain search bounds `[low, high]` where answer always remains inside.\n- **Complexity:** O(log n) time, O(1) iterative space.",
+      "order": 1,
+      "masteryScore": 0,
+      "feynmanScore": null,
+      "misconceptions": [],
+      "tags": [
+        "Binary Search",
+        "Divide and Conquer"
+      ],
+      "createdAt": "2026-09-04T09:10:00.000Z",
+      "updatedAt": "2026-09-04T09:10:00.000Z"
+    },
+    {
+      "id": "node_cs_topic_dp",
+      "bundleId": "bundle_cs_algorithms",
+      "userId": "user_peer_001",
+      "parentId": "node_cs_subj",
+      "nodeType": "topic",
+      "title": "Dynamic Programming: Optimal Substructure & Memoization",
+      "summary": "Solving overlapping subproblems once via top-down memoization or bottom-up tabulation.",
+      "contentMarkdown": "# Dynamic Programming\n\n1. **Optimal Substructure:** Global optimum is composed of optimal subproblem solutions.\n2. **Overlapping Subproblems:** Same states are recomputed in naive recursion.\n3. **Approach:** Define state, recurrence transition, base cases, and iteration order.",
+      "order": 2,
+      "masteryScore": 0,
+      "feynmanScore": null,
+      "misconceptions": [],
+      "tags": [
+        "Dynamic Programming"
+      ],
+      "createdAt": "2026-09-04T09:20:00.000Z",
+      "updatedAt": "2026-09-04T09:20:00.000Z"
+    }
+  ],
+  "graphEdges": [
+    {
+      "id": "edge_astro_001",
+      "bundleId": "palace_astronomy",
+      "sourceNodeId": "node_astro_topic_sun",
+      "targetNodeId": "node_astro_topic_earth",
+      "relation": "interacts_with",
+      "label": "solar wind deflected by magnetosphere"
+    },
+    {
+      "id": "edge_astro_002",
+      "bundleId": "palace_astronomy",
+      "sourceNodeId": "node_astro_topic_earth",
+      "targetNodeId": "node_astro_topic_moon",
+      "relation": "causes",
+      "label": "tidal torque locks orbit"
+    },
+    {
+      "id": "edge_astro_003",
+      "bundleId": "palace_astronomy",
+      "sourceNodeId": "node_astro_topic_sun",
+      "targetNodeId": "node_astro_topic_bh",
+      "relation": "contrasts",
+      "label": "radiation pressure vs collapse"
+    },
+    {
+      "id": "edge_bio_001",
+      "bundleId": "palace_biology",
+      "sourceNodeId": "node_bio_topic_dna",
+      "targetNodeId": "node_bio_topic_neuron",
+      "relation": "prerequisite",
+      "label": "encodes ion channel proteins"
+    },
+    {
+      "id": "edge_cs_001",
+      "bundleId": "bundle_cs_algorithms",
+      "sourceNodeId": "node_cs_topic_bs",
+      "targetNodeId": "node_cs_topic_dp",
+      "relation": "combines_with",
+      "label": "DP + binary search optimization"
+    }
+  ],
+  "feynmanSessions": [
+    {
+      "id": "feyn_1796945238876_zmdu",
+      "userId": "user_001",
+      "bundleId": "bundle_1796945238766_wyxr",
+      "topicId": "node_1796945238801_g7aq",
+      "topicTitle": "Entropy & Reversible Processes",
+      "userExplanation": "Entropy measures how spread out thermal energy is because heat flows spontaneously from hot to cold, which increases total disorder in an isolated system.",
+      "provider": "local-heuristic",
+      "clarityScore": 100,
+      "completenessScore": 56,
+      "overallScore": 76,
+      "strengths": [
+        "Captured key ideas: entropy, measure, thermal, energy.",
+        "Used cause-and-effect reasoning rather than pure memorization."
+      ],
+      "missingConcepts": [
+        "Missing \"dispersal\": **Entropy (S):** Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`)..",
+        "Missing \"unit\": **Entropy (S):** Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`)..",
+        "Missing \"temperature\": **Entropy (S):** Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`)..",
+        "Missing \"second\": **Second Law:** Total entropy of an isolated system never decreases during spontaneous processes."
+      ],
+      "jargonFlags": [],
+      "misconceptions": [],
+      "simplifiedFeedback": "Good effort! You nailed 6/10 core ideas. To make this airtight, weave in dispersal, unit, temperature and explain how one step causes the next.",
+      "suggestedNextStep": "Lock in retention with an active-recall flashcard or interleaved quiz.",
+      "createdAt": "2026-12-10T23:27:18.876Z"
+    },
+    {
+      "id": "feyn_1796944050067_4aka",
+      "userId": "user_001",
+      "bundleId": "bundle_1796944049984_sl45",
+      "topicId": "node_1796944050010_q48v",
+      "topicTitle": "Entropy & Reversible Processes",
+      "userExplanation": "Entropy measures how spread out thermal energy is because heat flows spontaneously from hot to cold, which increases total disorder in an isolated system.",
+      "provider": "local-heuristic",
+      "clarityScore": 100,
+      "completenessScore": 56,
+      "overallScore": 76,
+      "strengths": [
+        "Captured key ideas: entropy, measure, thermal, energy.",
+        "Used cause-and-effect reasoning rather than pure memorization."
+      ],
+      "missingConcepts": [
+        "Missing \"dispersal\": **Entropy (S):** Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`)..",
+        "Missing \"unit\": **Entropy (S):** Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`)..",
+        "Missing \"temperature\": **Entropy (S):** Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`)..",
+        "Missing \"second\": **Second Law:** Total entropy of an isolated system never decreases during spontaneous processes."
+      ],
+      "jargonFlags": [],
+      "misconceptions": [],
+      "simplifiedFeedback": "Good effort! You nailed 6/10 core ideas. To make this airtight, weave in dispersal, unit, temperature and explain how one step causes the next.",
+      "suggestedNextStep": "Lock in retention with an active-recall flashcard or interleaved quiz.",
+      "createdAt": "2026-12-10T23:07:30.067Z"
+    },
+    {
+      "id": "feyn_1796944006746_75m6",
+      "userId": "user_001",
+      "bundleId": "bundle_1796944006655_q1ek",
+      "topicId": "node_1796944006685_xj6v",
+      "topicTitle": "Entropy & Reversible Processes",
+      "userExplanation": "Entropy measures how spread out thermal energy is because heat flows spontaneously from hot to cold, which increases total disorder in an isolated system.",
+      "provider": "local-heuristic",
+      "clarityScore": 100,
+      "completenessScore": 56,
+      "overallScore": 76,
+      "strengths": [
+        "Captured key ideas: entropy, measure, thermal, energy.",
+        "Used cause-and-effect reasoning rather than pure memorization."
+      ],
+      "missingConcepts": [
+        "Missing \"dispersal\": **Entropy (S):** Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`)..",
+        "Missing \"unit\": **Entropy (S):** Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`)..",
+        "Missing \"temperature\": **Entropy (S):** Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`)..",
+        "Missing \"second\": **Second Law:** Total entropy of an isolated system never decreases during spontaneous processes."
+      ],
+      "jargonFlags": [],
+      "misconceptions": [],
+      "simplifiedFeedback": "Good effort! You nailed 6/10 core ideas. To make this airtight, weave in dispersal, unit, temperature and explain how one step causes the next.",
+      "suggestedNextStep": "Lock in retention with an active-recall flashcard or interleaved quiz.",
+      "createdAt": "2026-12-10T23:06:46.746Z"
+    },
+    {
+      "id": "feyn_1796942620197_6jfy",
+      "userId": "user_001",
+      "bundleId": "bundle_1796942620083_8oth",
+      "topicId": "node_1796942620113_srqp",
+      "topicTitle": "Entropy & Reversible Processes",
+      "userExplanation": "Entropy measures how spread out thermal energy is because heat flows spontaneously from hot to cold, which increases total disorder in an isolated system.",
+      "provider": "local-heuristic",
+      "clarityScore": 100,
+      "completenessScore": 56,
+      "overallScore": 76,
+      "strengths": [
+        "Captured key ideas: entropy, measure, thermal, energy.",
+        "Used cause-and-effect reasoning rather than pure memorization."
+      ],
+      "missingConcepts": [
+        "Missing \"dispersal\": **Entropy (S):** Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`)..",
+        "Missing \"unit\": **Entropy (S):** Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`)..",
+        "Missing \"temperature\": **Entropy (S):** Measure of thermal energy dispersal per unit temperature (`dS = dQ_rev / T`)..",
+        "Missing \"second\": **Second Law:** Total entropy of an isolated system never decreases during spontaneous processes."
+      ],
+      "jargonFlags": [],
+      "misconceptions": [],
+      "simplifiedFeedback": "Good effort! You nailed 6/10 core ideas. To make this airtight, weave in dispersal, unit, temperature and explain how one step causes the next.",
+      "suggestedNextStep": "Lock in retention with an active-recall flashcard or interleaved quiz.",
+      "createdAt": "2026-12-10T22:43:40.197Z"
+    }
+  ],
+  "xpEvents": [
+    {
+      "id": "xp_1796942620152_h4pi",
+      "userId": "user_001",
+      "action": "note_import",
+      "points": 15,
+      "metadata": {
+        "bundleId": "bundle_1796942620083_8oth",
+        "format": "google_keep",
+        "count": 1
+      },
+      "createdAt": "2026-12-10T22:43:40.152Z"
+    },
+    {
+      "id": "xp_1796942620174_1xlf",
+      "userId": "user_001",
+      "action": "note_import",
+      "points": 15,
+      "metadata": {
+        "bundleId": "bundle_1796942620083_8oth",
+        "format": "notion_zip",
+        "count": 2
+      },
+      "createdAt": "2026-12-10T22:43:40.174Z"
+    },
+    {
+      "id": "xp_1796942620199_sw3j",
+      "userId": "user_001",
+      "action": "feynman_pass",
+      "points": 35,
+      "metadata": {
+        "topicId": "node_1796942620113_srqp",
+        "score": 76
+      },
+      "createdAt": "2026-12-10T22:43:40.199Z"
+    },
+    {
+      "id": "xp_1796944006714_gf12",
+      "userId": "user_001",
+      "action": "note_import",
+      "points": 15,
+      "metadata": {
+        "bundleId": "bundle_1796944006655_q1ek",
+        "format": "google_keep",
+        "count": 1
+      },
+      "createdAt": "2026-12-10T23:06:46.714Z"
+    },
+    {
+      "id": "xp_1796944006728_utyv",
+      "userId": "user_001",
+      "action": "note_import",
+      "points": 15,
+      "metadata": {
+        "bundleId": "bundle_1796944006655_q1ek",
+        "format": "notion_zip",
+        "count": 2
+      },
+      "createdAt": "2026-12-10T23:06:46.728Z"
+    },
+    {
+      "id": "xp_1796944006747_zrte",
+      "userId": "user_001",
+      "action": "feynman_pass",
+      "points": 35,
+      "metadata": {
+        "topicId": "node_1796944006685_xj6v",
+        "score": 76
+      },
+      "createdAt": "2026-12-10T23:06:46.747Z"
+    },
+    {
+      "id": "xp_1796944050036_fwms",
+      "userId": "user_001",
+      "action": "note_import",
+      "points": 15,
+      "metadata": {
+        "bundleId": "bundle_1796944049984_sl45",
+        "format": "google_keep",
+        "count": 1
+      },
+      "createdAt": "2026-12-10T23:07:30.036Z"
+    },
+    {
+      "id": "xp_1796944050050_p56z",
+      "userId": "user_001",
+      "action": "note_import",
+      "points": 15,
+      "metadata": {
+        "bundleId": "bundle_1796944049984_sl45",
+        "format": "notion_zip",
+        "count": 2
+      },
+      "createdAt": "2026-12-10T23:07:30.050Z"
+    },
+    {
+      "id": "xp_1796944050068_2vf1",
+      "userId": "user_001",
+      "action": "feynman_pass",
+      "points": 35,
+      "metadata": {
+        "topicId": "node_1796944050010_q48v",
+        "score": 76
+      },
+      "createdAt": "2026-12-10T23:07:30.068Z"
+    },
+    {
+      "id": "xp_1796945238841_uksk",
+      "userId": "user_001",
+      "action": "note_import",
+      "points": 15,
+      "metadata": {
+        "bundleId": "bundle_1796945238766_wyxr",
+        "format": "google_keep",
+        "count": 1
+      },
+      "createdAt": "2026-12-10T23:27:18.841Z"
+    },
+    {
+      "id": "xp_1796945238858_x9vx",
+      "userId": "user_001",
+      "action": "note_import",
+      "points": 15,
+      "metadata": {
+        "bundleId": "bundle_1796945238766_wyxr",
+        "format": "notion_zip",
+        "count": 2
+      },
+      "createdAt": "2026-12-10T23:27:18.858Z"
+    },
+    {
+      "id": "xp_1796945238877_y5tg",
+      "userId": "user_001",
+      "action": "feynman_pass",
+      "points": 35,
+      "metadata": {
+        "topicId": "node_1796945238801_g7aq",
+        "score": 76
+      },
+      "createdAt": "2026-12-10T23:27:18.877Z"
     }
   ]
 }

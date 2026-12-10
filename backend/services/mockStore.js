@@ -15,15 +15,7 @@ const users = [
     name: "Mayank Dixit",
     email: "mayank@memoraxr.local",
     avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
-    createdAt: "2026-08-01T08:00:00.000Z",
-    stats: {
-      conceptsLearned: 10,
-      conceptsMastered: 6,
-      currentStreak: 5,
-      longestStreak: 12,
-      totalReviews: 38,
-      retentionRate: 91.2
-    }
+    createdAt: "2026-08-01T08:00:00.000Z"
   }
 ];
 
@@ -652,16 +644,36 @@ const reviews = [
   { id: "rev_002", userId: "user_001", conceptId: "concept_bio_001", quality: 4, repetitions: 3, easeFactor: 2.5, interval: 6, reviewedAt: "2026-09-08T10:00:00.000Z" }
 ];
 
+const seedExtensions = require("./seedExtensions");
+
+function ensureBundleDefaults(palace) {
+  if (!palace.visibility) palace.visibility = "private";
+  if (!palace.shareToken) palace.shareToken = seedExtensions.makeShareToken(palace.id);
+  if (palace.goal === undefined) palace.goal = "";
+  if (!palace.targetLevel) palace.targetLevel = "intermediate";
+  if (palace.enable3D === undefined) palace.enable3D = true;
+  if (!Array.isArray(palace.tags)) palace.tags = palace.theme ? [palace.theme] : [];
+  if (typeof palace.forkCount !== "number") palace.forkCount = 0;
+  if (!palace.authorName) palace.authorName = palace.userId === "user_001" ? "Mayank Dixit" : "MemoraXR Scholar";
+  return palace;
+}
+
+palaces.forEach(ensureBundleDefaults);
+
 const mockStore = {
-  users,
-  palaces,
+  users: [...users, ...seedExtensions.peerUsers],
+  palaces: [...palaces, ...seedExtensions.globalBundles.map(ensureBundleDefaults)],
   concepts,
   decorations: [],
   quizQuestions,
   customTests,
-  flashcards,
+  flashcards: [...flashcards, ...seedExtensions.globalFlashcards],
   testSubmissions: [],
   reviews,
+  bundleNodes: [...seedExtensions.bundleNodes],
+  graphEdges: [...seedExtensions.graphEdges],
+  feynmanSessions: [],
+  xpEvents: [],
 
   saveToFile() {
     try {
@@ -674,7 +686,11 @@ const mockStore = {
         customTests: this.customTests || [],
         flashcards: this.flashcards || [],
         testSubmissions: this.testSubmissions || [],
-        reviews: this.reviews
+        reviews: this.reviews,
+        bundleNodes: this.bundleNodes || [],
+        graphEdges: this.graphEdges || [],
+        feynmanSessions: this.feynmanSessions || [],
+        xpEvents: this.xpEvents || []
       };
       fs.writeFileSync(STORE_PATH, JSON.stringify(data, null, 2), "utf-8");
     } catch (err) {
@@ -688,23 +704,70 @@ const mockStore = {
         const raw = fs.readFileSync(STORE_PATH, "utf-8");
         const data = JSON.parse(raw);
         if (Array.isArray(data.users) && data.users.length > 0) {
-          // Normalize user_001 name to Mayank Dixit
-          data.users.forEach(u => {
-            if (u.id === "user_001" || u.name === "Alex Rivera") {
-              u.name = "Mayank Dixit";
-              u.email = "mayank@memoraxr.local";
+          // Strip legacy fake peer placeholders, static stat blocks, and duplicate user IDs/emails
+          const seenIds = new Set();
+          const seenEmails = new Set();
+          const deduped = [];
+          for (const u of data.users) {
+            if (u.id === "user_peer_002" || u.id === "user_peer_003") continue;
+            const cleaned = { ...u };
+            delete cleaned.demoStreak;
+            delete cleaned.xpPoints;
+            delete cleaned.stats;
+            if (cleaned.id === "user_001" || cleaned.name === "Alex Rivera") {
+              cleaned.name = "Mayank Dixit";
+              cleaned.email = "mayank@memoraxr.local";
+            }
+            const emailKey = (cleaned.email || "").toLowerCase();
+            if (seenIds.has(cleaned.id) || (emailKey && seenEmails.has(emailKey))) continue;
+            seenIds.add(cleaned.id);
+            if (emailKey) seenEmails.add(emailKey);
+            deduped.push(cleaned);
+          }
+          seedExtensions.peerUsers.forEach(peer => {
+            if (!seenIds.has(peer.id)) {
+              deduped.push(peer);
+              seenIds.add(peer.id);
             }
           });
-          this.users = data.users;
+          this.users = deduped;
         }
-        if (Array.isArray(data.palaces) && data.palaces.length > 0) this.palaces = data.palaces;
+        if (Array.isArray(data.palaces) && data.palaces.length > 0) {
+          seedExtensions.globalBundles.forEach(gb => {
+            if (!data.palaces.some(p => p.id === gb.id)) {
+              data.palaces.push(gb);
+            }
+          });
+          this.palaces = data.palaces.map(ensureBundleDefaults);
+        }
         if (Array.isArray(data.concepts) && data.concepts.length > 0) this.concepts = data.concepts;
         if (Array.isArray(data.decorations)) this.decorations = data.decorations;
         if (Array.isArray(data.quizQuestions) && data.quizQuestions.length > 0) this.quizQuestions = data.quizQuestions;
         if (Array.isArray(data.customTests) && data.customTests.length > 0) this.customTests = data.customTests;
-        if (Array.isArray(data.flashcards) && data.flashcards.length > 0) this.flashcards = data.flashcards;
+        if (Array.isArray(data.flashcards) && data.flashcards.length > 0) {
+          seedExtensions.globalFlashcards.forEach(gf => {
+            if (!data.flashcards.some(f => f.id === gf.id)) {
+              data.flashcards.push(gf);
+            }
+          });
+          this.flashcards = data.flashcards;
+        }
         if (Array.isArray(data.testSubmissions)) this.testSubmissions = data.testSubmissions;
         if (Array.isArray(data.reviews)) this.reviews = data.reviews;
+
+        if (Array.isArray(data.bundleNodes) && data.bundleNodes.length > 0) {
+          this.bundleNodes = data.bundleNodes;
+        } else {
+          this.bundleNodes = [...seedExtensions.bundleNodes];
+        }
+        if (Array.isArray(data.graphEdges) && data.graphEdges.length > 0) {
+          this.graphEdges = data.graphEdges;
+        } else {
+          this.graphEdges = [...seedExtensions.graphEdges];
+        }
+        if (Array.isArray(data.feynmanSessions)) this.feynmanSessions = data.feynmanSessions;
+        if (Array.isArray(data.xpEvents)) this.xpEvents = data.xpEvents;
+
         console.log(`[MockStore] Successfully loaded persistent store from ${STORE_PATH}`);
         return;
       }

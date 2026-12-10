@@ -42,7 +42,7 @@ exports.getFlashcards = async (req, res) => {
 exports.createFlashcard = async (req, res) => {
   try {
     const userId = req.user?.id || req.body.userId || "user_001";
-    const { front, back, hint, palaceId, conceptId, tags } = req.body;
+    const { front, back, hint, palaceId, conceptId, topicId, tags } = req.body;
 
     if (!front || !front.trim()) {
       return res.status(400).json({ success: false, message: "Front (Question / Prompt) is required." });
@@ -60,6 +60,7 @@ exports.createFlashcard = async (req, res) => {
       userId,
       palaceId: palaceId || null,
       conceptId: conceptId || null,
+      topicId: topicId || null,
       front: front.trim(),
       back: back.trim(),
       hint: hint ? hint.trim() : "",
@@ -201,6 +202,16 @@ exports.reviewFlashcard = async (req, res) => {
       reviewedAt: new Date().toISOString()
     };
     mockStore.reviews.push(reviewRecord);
+
+    // Sync mastery on linked topic node if present
+    if (card.topicId && Array.isArray(mockStore.bundleNodes)) {
+      const node = mockStore.bundleNodes.find(n => n.id === card.topicId);
+      if (node) {
+        const delta = Number(quality) >= 3 ? 8 : -5;
+        node.masteryScore = Math.max(0, Math.min(100, (node.masteryScore || 0) + delta));
+        node.updatedAt = new Date().toISOString();
+      }
+    }
 
     if (mockStore.saveToFile) mockStore.saveToFile();
 

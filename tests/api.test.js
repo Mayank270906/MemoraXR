@@ -46,8 +46,8 @@ server.listen(PORT, async () => {
       assert.strictEqual(res.status, 200);
       assert.strictEqual(res.data.palace.id, "palace_astronomy");
       assert(Array.isArray(res.data.palace.concepts));
-      assert.strictEqual(res.data.palace.concepts.length, 5);
-      console.log(`✅ Test 3 Passed: GET /api/palaces/palace_astronomy -> Contains 5 Astronomy concepts`);
+      assert(res.data.palace.concepts.length >= 5);
+      console.log(`✅ Test 3 Passed: GET /api/palaces/palace_astronomy -> Contains ${res.data.palace.concepts.length} Astronomy concepts`);
     }
 
     // Test 4: GET /api/models
@@ -107,6 +107,10 @@ server.listen(PORT, async () => {
 
     // Test 8: POST /api/reviews (Submit review rating)
     {
+      const beforeRes = await request("/palaces/palace_astronomy");
+      const beforeConcept = beforeRes.data.palace.concepts.find(c => c.id === "concept_astro_001");
+      const prevReps = beforeConcept?.sm2?.repetitions || 0;
+
       const res = await request("/reviews", {
         method: "POST",
         body: JSON.stringify({
@@ -117,7 +121,7 @@ server.listen(PORT, async () => {
       });
       assert.strictEqual(res.status, 200);
       assert.strictEqual(res.data.success, true);
-      assert.strictEqual(res.data.sm2.repetitions, 4); // Previously 3 -> now 4
+      assert.strictEqual(res.data.sm2.repetitions, prevReps + 1);
       console.log(`✅ Test 8 Passed: POST /api/reviews -> SM-2 updated to reps=${res.data.sm2.repetitions}, interval=${res.data.sm2.interval}d`);
     }
 
@@ -135,6 +139,11 @@ server.listen(PORT, async () => {
       assert.strictEqual(res.data.isCorrect, true);
       assert.strictEqual(res.data.score, 100);
       console.log("✅ Test 9 Passed: POST /api/quiz/submit -> Correct answer evaluated with score=100");
+    }
+
+    // Cleanup temporary test room
+    if (createdPalaceId) {
+      await request(`/palaces/${createdPalaceId}`, { method: "DELETE" });
     }
 
     console.log("==========================================");

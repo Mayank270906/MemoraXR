@@ -18,6 +18,7 @@ const Progress = {
       const streakElem = document.getElementById("progress-streak");
       const masteredElem = document.getElementById("progress-mastered-count");
       const dueElem = document.getElementById("progress-due-count");
+      const xpElem = document.getElementById("progress-xp-points");
       const dueListContainer = document.getElementById("progress-due-list");
 
       if (retentionElem) {
@@ -33,6 +34,13 @@ const Progress = {
       }
       if (dueElem) {
         dueElem.textContent = stats.dueReviewsCount !== undefined ? stats.dueReviewsCount : dueConcepts.length;
+      }
+      if (xpElem) {
+        xpElem.textContent = `${stats.xpPoints || 0} XP (Lv. ${stats.level || 1})`;
+      }
+
+      if (typeof Leaderboard !== "undefined") {
+        Leaderboard.loadLeaderboard();
       }
 
       // Populate Due Concepts List

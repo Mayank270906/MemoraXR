@@ -5,27 +5,31 @@
 const App = {
   currentScreen: "auth",
   palacesList: [],
+  bundleScope: "mine",
 
   init() {
-    console.log("[MemoraXR] Initializing Astronomy & Biology 3D WebXR Revamp with Real Auth & Spaced Repetition...");
+    console.log("[MemoraXR] Initializing Multimodal Bundles, Knowledge Graph, Feynman & WebXR...");
     FirebaseClient.init();
     Auth.init();
     Builder.init();
-    if (typeof Decorations !== 'undefined') {
-      Decorations.init();
-    }
-    if (typeof Flashcards !== 'undefined') {
-      Flashcards.init();
-    }
-    if (typeof Quiz !== 'undefined') {
-      Quiz.init();
-    }
+    if (typeof Workspace !== "undefined") Workspace.init();
+    if (typeof Leaderboard !== "undefined") Leaderboard.init();
+    if (typeof Decorations !== 'undefined') Decorations.init();
+    if (typeof Flashcards !== 'undefined') Flashcards.init();
+    if (typeof Quiz !== 'undefined') Quiz.init();
     this.bindNavigation();
+    this.initAiSettings();
 
-    // Check user session
+    // Check share link (?share=TOKEN) or user session
+    const params = new URLSearchParams(window.location.search);
+    const shareToken = params.get("share");
     const user = FirebaseClient.getCurrentUser();
     if (user) {
-      this.navigateTo("dashboard");
+      if (shareToken && typeof Workspace !== "undefined") {
+        Workspace.openSharedToken(shareToken);
+      } else {
+        this.navigateTo("dashboard");
+      }
     } else {
       this.navigateTo("auth");
     }
@@ -182,20 +186,21 @@ const App = {
       } catch (_) {}
 
       try {
-        const palacesRes = await API.getPalaces();
-        this.palacesList = palacesRes.palaces || [];
+        const bundlesRes = await API.getBundles("mine");
+        this.palacesList = bundlesRes.bundles || bundlesRes.palaces || [];
       } catch (_) {
         this.palacesList = [];
       }
 
       // Update Dashboard Hero Greeting
       const greeting = document.getElementById("dash-user-name");
-      if (greeting) greeting.textContent = user.name || "Scientist";
+      if (greeting) greeting.textContent = user.name || "Scholar";
 
       // Update Stat Cards with TRUE dynamic telemetry
       const dueElem = document.getElementById("dash-due-count");
       const masteredElem = document.getElementById("dash-mastered-count");
       const streakElem = document.getElementById("dash-streak-count");
+      const xpElem = document.getElementById("dash-xp-count");
 
       if (dueElem) dueElem.textContent = dueConceptsCount + dueFlashcardsCount;
       if (masteredElem) {
@@ -204,37 +209,65 @@ const App = {
       }
       if (streakElem) {
         const streakVal = stats.currentStreak || 0;
-        streakElem.textContent = `${streakVal} ${streakVal === 1 ? 'Day' : 'Days'}`;
+        streakElem.textContent = `${streakVal} ${streakVal === 1 ? "Day" : "Days"}`;
+      }
+      if (xpElem) {
+        xpElem.textContent = `${stats.xpPoints || 0} XP`;
       }
 
-      // Render Palaces in Dashboard
+      // Load Adaptive Next-Step Card
+      const adaptiveBox = document.getElementById("dash-adaptive-box");
+      if (adaptiveBox) {
+        try {
+          const planRes = await API.getAdaptivePlan();
+          const next = planRes.plan?.nextActions?.[0];
+          const weak = planRes.plan?.weakestTopics?.[0];
+          adaptiveBox.innerHTML = next ? `
+            <div class="adaptive-strip">
+              <div>
+                <span class="meta-label">Recommended Next Step • ${next.stage}</span>
+                <div style="font-weight:600; margin-top:0.2rem;">${next.title}</div>
+                <div style="font-size:0.85rem; color:var(--text-secondary);">${next.description}</div>
+              </div>
+              <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                ${next.bundleId ? `<button class="btn btn-primary btn-sm" onclick="Workspace.openBundle('${next.bundleId}')">Open Bundle</button>` : ""}
+                ${weak ? `<button class="btn btn-secondary btn-sm" onclick="Workspace.openBundle('${weak.bundleId}')">Fix Weak Spot: ${weak.title.slice(0, 26)}</button>` : ""}
+              </div>
+            </div>
+          ` : "";
+        } catch (_) {
+          adaptiveBox.innerHTML = "";
+        }
+      }
+
+      // Render Bundles in Dashboard
       const palacesGrid = document.getElementById("dash-palaces-grid");
       if (palacesGrid) {
         if (this.palacesList.length === 0) {
           palacesGrid.innerHTML = `
             <div style="grid-column: 1 / -1; text-align: center; padding: 2.5rem 1rem; color: var(--text-muted);">
-              <h3>No 3D Rooms Found</h3>
-              <p style="margin-top: 0.35rem;">Create your first custom 3D spatial room to begin anchoring scientific concepts!</p>
-              <button class="btn btn-primary btn-sm" style="margin-top: 1rem;" onclick="document.getElementById('modal-create-room').classList.add('active')">➕ Create Room</button>
+              <h3>No Learning Bundles Found</h3>
+              <p style="margin-top: 0.35rem;">Create a study bundle to organize notes, knowledge graphs, flashcards, Feynman reviews, and optional 3D palaces.</p>
+              <button class="btn btn-primary btn-sm" style="margin-top: 1rem;" onclick="document.getElementById('modal-create-room').classList.add('active')">New Bundle</button>
             </div>
           `;
         } else {
           palacesGrid.innerHTML = this.palacesList.map(p => {
-            const isAstro = p.theme === "astronomy";
-            const icon = isAstro ? "🌌" : (p.theme === "biology" ? "🧬" : "🏛️");
+            const visLabel = p.visibility === "global" ? "Global" : (p.visibility === "unlisted" ? "Link-Only" : "Private");
             return `
               <div class="glass-card palace-card">
                 <div>
                   <div class="palace-meta">
-                    <span class="tag-badge ${isAstro ? 'cyan' : 'emerald'}">${icon} Theme: ${p.theme}</span>
-                    <span class="tag-badge">${p.conceptCount || 0} 3D Models</span>
+                    <span class="tag-badge">${visLabel}</span>
+                    <span class="tag-badge">${p.nodeCount || 0} Notes</span>
+                    <span class="tag-badge">${p.flashcardCount || 0} Cards</span>
                   </div>
-                  <h3 style="font-size: 1.3rem; margin-bottom: 0.5rem;">${p.name}</h3>
-                  <p style="color: var(--text-secondary); font-size: 0.9rem;">${p.description}</p>
+                  <h3 style="font-size: 1.2rem; margin-bottom: 0.4rem;">${p.name}</h3>
+                  <p style="color: var(--text-secondary); font-size: 0.88rem;">${p.goal || p.description || ""}</p>
                 </div>
                 <div class="palace-actions">
-                  <button class="btn btn-primary btn-sm" onclick="App.enterPalace('${p.id}')">🏛️ Enter 3D Scene</button>
-                  <button class="btn btn-secondary btn-sm" onclick="App.launchWalkthrough('${p.id}')">🚶 Tour Loci</button>
+                  <button class="btn btn-primary btn-sm" onclick="Workspace.openBundle('${p.id}')">Open Study Workspace</button>
+                  ${p.enable3D !== false ? `<button class="btn btn-secondary btn-sm" onclick="App.enterPalace('${p.id}')">3D Palace</button>` : ""}
                 </div>
               </div>
             `;
@@ -246,45 +279,66 @@ const App = {
     }
   },
 
-  async loadPalacesList() {
+  async loadPalacesList(scope = null, query = "") {
+    if (scope) this.bundleScope = scope;
     try {
-      const res = await API.getPalaces();
-      this.palacesList = res.palaces || [];
+      const activeScope = this.bundleScope || "mine";
+      document.querySelectorAll("[data-bundle-scope]").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-bundle-scope") === activeScope);
+      });
+
+      const res = await API.getBundles(activeScope, query);
+      this.palacesList = res.bundles || res.palaces || [];
       const grid = document.getElementById("palaces-list-grid");
       if (grid) {
         if (this.palacesList.length === 0) {
           grid.innerHTML = `
             <div style="grid-column: 1 / -1; text-align: center; padding: 2.5rem 1rem; color: var(--text-muted);">
-              <h3>No Rooms in Directory</h3>
-              <p>Create a custom spatial memory room to get started.</p>
-              <button class="btn btn-primary btn-sm" style="margin-top: 1rem;" onclick="document.getElementById('modal-create-room').classList.add('active')">➕ Create Room</button>
+              <h3>No Bundles Found</h3>
+              <p>Create a study bundle or switch to Global Community Bundles.</p>
+              <button class="btn btn-primary btn-sm" style="margin-top: 1rem;" onclick="document.getElementById('modal-create-room').classList.add('active')">New Bundle</button>
             </div>
           `;
           return;
         }
 
+        const currentUser = FirebaseClient.getCurrentUser();
         grid.innerHTML = this.palacesList.map(p => {
-          const isAstro = p.theme === "astronomy";
-          const icon = isAstro ? "🌌" : (p.theme === "biology" ? "🧬" : "🏛️");
+          const isOwner = !currentUser || p.userId === currentUser.id || p.userId === "user_001";
+          const visLabel = p.visibility === "global" ? "Global" : (p.visibility === "unlisted" ? "Link-Only" : "Private");
           return `
             <div class="glass-card palace-card">
               <div>
                 <div class="palace-meta">
-                  <span class="tag-badge ${isAstro ? 'cyan' : 'emerald'}">${icon} ${p.theme}</span>
-                  <span class="tag-badge">${p.conceptCount || 0} Models</span>
+                  <span class="tag-badge">${visLabel}</span>
+                  <span class="tag-badge">${p.nodeCount || 0} Notes</span>
+                  <span class="tag-badge">${p.conceptCount || 0} 3D Models</span>
                 </div>
-                <h3 style="font-size: 1.35rem; margin-bottom: 0.5rem;">${p.name}</h3>
-                <p style="color: var(--text-secondary); font-size: 0.9rem;">${p.description}</p>
+                <h3 style="font-size: 1.25rem; margin-bottom: 0.4rem;">${p.name}</h3>
+                <p style="color: var(--text-secondary); font-size: 0.88rem;">${p.goal || p.description || ""}</p>
+                ${p.authorName && !isOwner ? `<div style="font-size:0.78rem; color:var(--text-muted); margin-top:0.4rem;">By ${p.authorName} • ${p.forkCount || 0} clones</div>` : ""}
               </div>
               <div class="palace-actions">
-                <button class="btn btn-primary" onclick="App.enterPalace('${p.id}')">🏛️ Open 3D Room</button>
+                <button class="btn btn-primary btn-sm" onclick="Workspace.openBundle('${p.id}')">Open Workspace</button>
+                ${p.enable3D !== false ? `<button class="btn btn-secondary btn-sm" onclick="App.enterPalace('${p.id}')">3D Palace</button>` : ""}
+                ${!isOwner ? `<button class="btn btn-secondary btn-sm" onclick="App.cloneAndOpen('${p.id}')">Clone</button>` : ""}
               </div>
             </div>
           `;
         }).join("");
       }
     } catch (err) {
-      console.error("[Palaces] Error loading list:", err);
+      console.error("[Bundles] Error loading list:", err);
+    }
+  },
+
+  async cloneAndOpen(bundleId) {
+    try {
+      const res = await API.cloneBundle(bundleId);
+      App.showToast("Bundle cloned to your library.", "success");
+      await Workspace.openBundle(res.bundle.id);
+    } catch (err) {
+      App.showToast("Failed to clone bundle: " + err.message, "error");
     }
   },
 
@@ -329,6 +383,82 @@ const App = {
 
   startSpecificQuiz(conceptId) {
     Quiz.startSpecificTest(conceptId, null);
+  },
+
+  async initAiSettings() {
+    const btn = document.getElementById("btn-nav-ai-settings");
+    const modal = document.getElementById("modal-ai-settings");
+    const form = document.getElementById("form-ai-settings");
+    const testBtn = document.getElementById("btn-test-ai-conn");
+    const statusText = document.getElementById("ai-settings-status-text");
+    const testResult = document.getElementById("ai-test-result");
+
+    const refreshBadge = async () => {
+      try {
+        const cfg = await API.getAiConfig();
+        const p = cfg.activeProvider || "local-heuristic";
+        if (btn) btn.textContent = p === "local-heuristic" ? "AI: Offline Mode" : `AI: ${p.split(":")[0]}`;
+        if (statusText) {
+          statusText.textContent = p === "local-heuristic"
+            ? "Active: Offline Text Parser (configure Gemini, Groq, or Ollama below for full AI)"
+            : `Active Engine: ${p}`;
+        }
+        const olUrl = document.getElementById("ai-ollama-url");
+        const olMod = document.getElementById("ai-ollama-model");
+        const hfSp = document.getElementById("ai-hf-space");
+        if (olUrl && cfg.configured?.ollamaUrl) olUrl.value = cfg.configured.ollamaUrl;
+        if (olMod && cfg.configured?.ollamaModel) olMod.value = cfg.configured.ollamaModel;
+        if (hfSp && cfg.configured?.hf3dSpaceUrl) hfSp.value = cfg.configured.hf3dSpaceUrl;
+      } catch (_) {}
+    };
+
+    await refreshBadge();
+
+    if (btn && modal) {
+      btn.addEventListener("click", async () => {
+        await refreshBadge();
+        modal.classList.add("active");
+      });
+    }
+
+    if (form) {
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const payload = {};
+        const gKey = document.getElementById("ai-gemini-key")?.value.trim();
+        const qKey = document.getElementById("ai-groq-key")?.value.trim();
+        const oUrl = document.getElementById("ai-ollama-url")?.value.trim();
+        const oMod = document.getElementById("ai-ollama-model")?.value.trim();
+        const hfSp = document.getElementById("ai-hf-space")?.value.trim();
+
+        if (gKey) payload.GEMINI_API_KEY = gKey;
+        if (qKey) payload.GROQ_API_KEY = qKey;
+        if (oUrl !== undefined) payload.OLLAMA_URL = oUrl;
+        if (oMod) payload.OLLAMA_MODEL = oMod;
+        if (hfSp !== undefined) payload.HF_3D_SPACE_URL = hfSp;
+
+        try {
+          await API.saveAiConfig(payload);
+          await refreshBadge();
+          App.showToast("AI settings saved to .env.", "success");
+          if (testResult) testResult.textContent = "Saved. Click 'Test Live Connection' to verify.";
+        } catch (err) {
+          App.showToast("Failed to save settings: " + err.message, "error");
+        }
+      });
+    }
+
+    if (testBtn) {
+      testBtn.addEventListener("click", async () => {
+        if (testResult) testResult.textContent = "Testing live connection...";
+        try {
+          const res = await API.testAiConfig();
+          if (testResult) testResult.textContent = res.message || "Connected!";
+        } catch (err) {
+          if (testResult) testResult.textContent = `Connection failed: ${err.message}`;
+        }
+      });
+    }
   },
 
   showToast(message, type = "info") {

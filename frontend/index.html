@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MemoraXR — Astronomy & Biology 3D WebXR Memory Palaces</title>
-  <meta name="description" content="Master Astronomy, Biology, and sciences through immersive 3D WebXR spatial memory palaces and SM-2 spaced repetition.">
+  <title>MemoraXR — Multimodal Learning & Memory Platform</title>
+  <meta name="description" content="Learn and memorize with structured Bundles, Knowledge Graphs, Feynman Technique, SM-2 Flashcards, Active Recall, and WebXR Memory Palaces.">
 
   <!-- Google Fonts: Outfit & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -33,15 +33,16 @@
 
     <ul class="nav-links">
       <li><a class="nav-link" data-navigate="dashboard">Dashboard</a></li>
-      <li><a class="nav-link" data-navigate="palaces">3D Rooms</a></li>
+      <li><a class="nav-link" data-navigate="palaces">Bundles</a></li>
       <li><a class="nav-link" data-navigate="scene">3D Palace</a></li>
-      <li><a class="nav-link" data-navigate="flashcards">🗂️ Flashcards (SM-2)</a></li>
-      <li><a class="nav-link" data-navigate="quiz">🧠 Active Tests</a></li>
-      <li><a class="nav-link" data-navigate="progress">Telemetry</a></li>
+      <li><a class="nav-link" data-navigate="flashcards">Flashcards</a></li>
+      <li><a class="nav-link" data-navigate="quiz">Tests</a></li>
+      <li><a class="nav-link" data-navigate="progress">Progress &amp; Ranks</a></li>
     </ul>
 
     <div class="nav-user-actions">
-      <button id="btn-nav-create-room" class="btn btn-primary btn-sm">➕ New Room</button>
+      <button id="btn-nav-ai-settings" class="btn btn-secondary btn-sm" title="Configure Gemini, Groq, Ollama, or Hugging Face">AI: Local</button>
+      <button id="btn-nav-create-room" class="btn btn-primary btn-sm">+ New Bundle</button>
       <div id="nav-user-badge" class="user-badge" style="display: none;">
         <img id="nav-user-avatar" class="user-avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150" alt="Avatar">
         <span id="nav-user-name" style="font-size: 0.85rem; font-weight: 600;">Mayank Dixit</span>
@@ -60,8 +61,8 @@
         <div class="auth-card">
           <div style="text-align: center; margin-bottom: 2rem;">
             <div class="nav-brand-icon" style="margin: 0 auto 1rem auto; width: 48px; height: 48px; font-size: 1.6rem;">M</div>
-            <h1 style="font-size: 2rem; margin-bottom: 0.35rem;">MemoraXR</h1>
-            <p style="color: var(--text-secondary); font-size: 0.95rem;">Astronomy & Biology Spatial Memory Palaces</p>
+            <h1 style="font-size: 1.85rem; margin-bottom: 0.35rem;">MemoraXR</h1>
+            <p style="color: var(--text-secondary); font-size: 0.92rem;">Multimodal Study Bundles, Active Recall &amp; Spatial Memory</p>
           </div>
 
           <div class="auth-tabs">
@@ -104,8 +105,8 @@
           </form>
 
           <div style="margin-top: 1.5rem; text-align: center; border-top: 1px solid var(--border-subtle); padding-top: 1.25rem;">
-            <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.75rem;">Instant Exploration Mode</p>
-            <button id="btn-demo-login" class="btn btn-secondary btn-sm" style="width: 100%;">⚡ Enter as Demo Scientist</button>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.75rem;">Instant Local Demo</p>
+            <button id="btn-demo-login" class="btn btn-secondary btn-sm" style="width: 100%;">Continue as Demo Scholar</button>
           </div>
         </div>
       </div>
@@ -116,14 +117,13 @@
     <!-- ========================================== -->
     <section id="screen-dashboard" class="screen-view">
       <div class="dashboard-hero">
-        <h1 class="hero-greeting">Welcome back, <span id="dash-user-name" style="background: var(--accent-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Mayank</span> 👋</h1>
-        <p class="hero-subtitle">Step inside high-fidelity 3D spatial rooms to master Astronomy & Biology through the ancient Method of Loci and SM-2 spaced repetition.</p>
+        <h1 class="hero-greeting">Welcome back, <span id="dash-user-name">Mayank</span></h1>
+        <p class="hero-subtitle">Understand, practice, diagnose gaps, and reinforce long-term recall across your study bundles.</p>
       </div>
 
       <!-- Quick Metrics Grid -->
       <div class="stats-grid">
         <div class="glass-card stat-card">
-          <div class="stat-icon indigo">🔔</div>
           <div>
             <div class="stat-value" id="dash-due-count">2</div>
             <div class="stat-label">Reviews Due Today</div>
@@ -131,7 +131,6 @@
         </div>
 
         <div class="glass-card stat-card">
-          <div class="stat-icon cyan">🏆</div>
           <div>
             <div class="stat-value" id="dash-mastered-count">6</div>
             <div class="stat-label">Concepts Mastered</div>
@@ -139,23 +138,31 @@
         </div>
 
         <div class="glass-card stat-card">
-          <div class="stat-icon amber">🔥</div>
           <div>
             <div class="stat-value" id="dash-streak-count">5 Days</div>
-            <div class="stat-label">Current Recall Streak</div>
+            <div class="stat-label">Recall Streak</div>
+          </div>
+        </div>
+
+        <div class="glass-card stat-card">
+          <div>
+            <div class="stat-value" id="dash-xp-count">0 XP</div>
+            <div class="stat-label">Study Points</div>
           </div>
         </div>
       </div>
 
-      <!-- Memory Palaces Section -->
-      <div class="section-header" style="margin-top: 2.5rem;">
+      <div id="dash-adaptive-box" style="margin-top: 1.5rem;"></div>
+
+      <!-- Learning Bundles Section -->
+      <div class="section-header" style="margin-top: 2rem;">
         <div>
-          <h2>🏛️ Spatial 3D Memory Rooms</h2>
-          <p style="color: var(--text-secondary); font-size: 0.95rem;">Select an immersive room or create your own custom 3D environment.</p>
+          <h2>Your Learning Bundles</h2>
+          <p style="color: var(--text-secondary); font-size: 0.92rem;">Open a bundle for notes, Feynman practice, knowledge graphs, tests, or 3D spatial palaces.</p>
         </div>
         <div style="display: flex; gap: 0.75rem;">
-          <button id="btn-create-room" class="btn btn-secondary btn-sm">➕ Create New Room</button>
-          <button class="btn btn-outline-cyan btn-sm" data-navigate="scene">🚀 Open 3D Palace</button>
+          <button id="btn-create-room" class="btn btn-secondary btn-sm">+ New Bundle</button>
+          <button class="btn btn-outline-cyan btn-sm" data-navigate="palaces">Browse Global Bundles</button>
         </div>
       </div>
 
@@ -165,19 +172,285 @@
     </section>
 
     <!-- ========================================== -->
-    <!-- 3. SCREEN: PALACES DIRECTORY -->
+    <!-- 3. SCREEN: BUNDLES DIRECTORY -->
     <!-- ========================================== -->
     <section id="screen-palaces" class="screen-view">
       <div class="section-header">
         <div>
-          <h1>Memory Rooms & 3D Palaces</h1>
-          <p style="color: var(--text-secondary);">Browse, enter, or build custom spatial environments with anchored 3D models.</p>
+          <h1>Learning Bundles</h1>
+          <p style="color: var(--text-secondary);">Study from your private bundles or clone curated global bundles shared by peers.</p>
         </div>
-        <button class="btn btn-primary btn-sm" onclick="document.getElementById('modal-create-room').classList.add('active')">➕ Create New Room</button>
+        <div style="display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap;">
+          <input id="bundles-search-input" type="search" class="form-input" style="width: 220px;" placeholder="Search bundles or tags..." oninput="App.loadPalacesList(null, this.value)">
+          <button class="btn btn-primary btn-sm" onclick="document.getElementById('modal-create-room').classList.add('active')">+ New Bundle</button>
+        </div>
       </div>
 
-      <div id="palaces-list-grid" class="palaces-grid" style="margin-top: 2rem;">
+      <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+        <button class="topic-filter-btn active" data-bundle-scope="mine" onclick="App.loadPalacesList('mine')">My Bundles</button>
+        <button class="topic-filter-btn" data-bundle-scope="global" onclick="App.loadPalacesList('global')">Global Community</button>
+        <button class="topic-filter-btn" data-bundle-scope="all" onclick="App.loadPalacesList('all')">All Accessible</button>
+      </div>
+
+      <div id="palaces-list-grid" class="palaces-grid" style="margin-top: 1.5rem;">
         <!-- Populated via API -->
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 3B. SCREEN: BUNDLE STUDY WORKSPACE         -->
+    <!-- ========================================== -->
+    <section id="screen-workspace" class="screen-view">
+      <div class="section-header" style="margin-bottom: 1rem;">
+        <div>
+          <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.3rem;">
+            <button class="btn btn-secondary btn-sm" data-navigate="palaces">← Bundles</button>
+            <span id="ws-bundle-visibility-badge" class="tag-badge">Private</span>
+          </div>
+          <h1 id="ws-bundle-title">Bundle Title</h1>
+          <p id="ws-bundle-goal" style="color: var(--text-secondary); font-size: 0.92rem;"></p>
+        </div>
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+          <button id="btn-ws-clone-bundle" class="btn btn-secondary btn-sm" style="display:none;">Clone to My Library</button>
+          <button id="btn-ws-enter-3d" class="btn btn-outline-cyan btn-sm">Open 3D Palace</button>
+        </div>
+      </div>
+
+      <div id="ws-adaptive-banner" style="margin-bottom: 1.25rem;"></div>
+
+      <div class="ws-tabs">
+        <button class="ws-tab-btn active" data-ws-tab="notes">Notes &amp; Import</button>
+        <button class="ws-tab-btn" data-ws-tab="graph">Knowledge Graph &amp; Mind Map</button>
+        <button class="ws-tab-btn" data-ws-tab="studio">Study Studio (Feynman &amp; Drills)</button>
+        <button class="ws-tab-btn" data-ws-tab="settings">Sharing &amp; Settings</button>
+      </div>
+
+      <!-- TAB 1: NOTES & HIERARCHY + IMPORT -->
+      <div id="ws-tab-notes" class="ws-tab-panel">
+        <div class="ws-split">
+          <!-- Left Curriculum Outline -->
+          <div class="glass-card ws-sidebar">
+            <div style="font-weight: 600; font-size: 0.9rem; margin-bottom: 0.6rem;">Curriculum Outline</div>
+            <div id="ws-node-tree" class="ws-tree"></div>
+
+            <form id="form-ws-add-node" style="margin-top: 1rem; padding-top: 0.85rem; border-top: 1px solid var(--border-subtle);">
+              <div style="font-size: 0.8rem; font-weight: 600; margin-bottom: 0.4rem;">Add Item</div>
+              <select id="ws-new-node-type" class="form-select" style="margin-bottom: 0.4rem;">
+                <option value="subject">Subject</option>
+                <option value="unit">Unit</option>
+                <option value="chapter">Chapter</option>
+                <option value="topic" selected>Topic / Note</option>
+              </select>
+              <select id="ws-new-node-parent" class="form-select" style="margin-bottom: 0.4rem;">
+                <option value="">Top-Level (Root)</option>
+              </select>
+              <input id="ws-new-node-title" type="text" class="form-input" placeholder="Title..." style="margin-bottom: 0.4rem;" required>
+              <button type="submit" class="btn btn-primary btn-sm" style="width: 100%;">+ Add to Outline</button>
+            </form>
+          </div>
+
+          <!-- Right Note Editor + Study Actions -->
+          <div class="glass-card ws-editor">
+            <div id="ws-node-editor-wrap">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                  <span id="ws-node-type-badge" class="tag-badge">TOPIC</span>
+                  <span id="ws-node-mastery-badge" class="tag-badge">Mastery: 0%</span>
+                </div>
+                <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+                  <button id="btn-ws-save-node" type="button" class="btn btn-primary btn-sm">Save Notes</button>
+                  <button id="btn-ws-delete-node" type="button" class="btn btn-secondary btn-sm">Delete</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <input id="ws-node-title-input" type="text" class="form-input" placeholder="Topic Title" style="font-weight: 600; font-size: 1.05rem;">
+              </div>
+              <div class="form-group">
+                <input id="ws-node-summary-input" type="text" class="form-input" placeholder="One-line summary...">
+              </div>
+              <div class="form-group">
+                <textarea id="ws-node-markdown-input" class="form-textarea" rows="10" placeholder="Write structured Markdown notes here..."></textarea>
+              </div>
+
+              <!-- Study Actions Bar -->
+              <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; padding-top: 0.5rem; border-top: 1px solid var(--border-subtle);">
+                <button type="button" class="btn btn-secondary btn-sm" data-explain-level="beginner">Explain: Beginner</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-explain-level="standard">Explain: Standard</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-explain-level="technical">Explain: Deep</button>
+                <button id="btn-ws-gen-fc" type="button" class="btn btn-outline-cyan btn-sm">Auto Flashcards</button>
+                <button id="btn-ws-gen-test" type="button" class="btn btn-outline-cyan btn-sm">Auto Test</button>
+                <button id="btn-ws-to-feynman" type="button" class="btn btn-primary btn-sm">Feynman Teach-Back</button>
+              </div>
+
+              <div id="ws-explain-output" class="ws-output-box" style="display:none;"></div>
+              <div id="ws-autogen-output" class="ws-output-box" style="display:none;"></div>
+            </div>
+
+            <!-- Multi-format Import & Physical Notes OCR -->
+            <details style="margin-top: 1.25rem; border-top: 1px solid var(--border-subtle); padding-top: 0.9rem;">
+              <summary style="cursor: pointer; font-weight: 600; font-size: 0.92rem;">
+                Import Notes &amp; Physical Note OCR (PDF, Word .docx, Notion ZIP, Google Keep, TXT/MD, Photo)
+              </summary>
+              <form id="form-ws-import" style="margin-top: 0.9rem;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                  <div class="form-group">
+                    <label class="form-label" for="ws-import-file">Upload File or Physical Note Photo</label>
+                    <input id="ws-import-file" type="file" class="form-input" accept=".txt,.md,.pdf,.docx,.json,.html,.zip,.png,.jpg,.jpeg,.webp">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="ws-import-title">Or Paste Notes Title</label>
+                    <input id="ws-import-title" type="text" class="form-input" placeholder="e.g. Lecture 4 Notes">
+                  </div>
+                </div>
+                <div class="form-group">
+                  <textarea id="ws-import-paste" class="form-textarea" rows="3" placeholder="Optional: paste raw notes or Markdown here instead of uploading a file..."></textarea>
+                </div>
+                <div style="display: flex; gap: 1.25rem; align-items: center; flex-wrap: wrap; margin-bottom: 0.75rem; font-size: 0.85rem;">
+                  <label style="display:flex; align-items:center; gap:0.4rem; cursor:pointer;">
+                    <input id="ws-import-autofc" type="checkbox" checked> Auto-generate Flashcards
+                  </label>
+                  <label style="display:flex; align-items:center; gap:0.4rem; cursor:pointer;">
+                    <input id="ws-import-autograph" type="checkbox" checked> Link Topics in Knowledge Graph
+                  </label>
+                  <button type="submit" class="btn btn-primary btn-sm">Import into Bundle</button>
+                </div>
+                <div id="ws-import-status" style="font-size: 0.85rem; color: var(--text-secondary);"></div>
+              </form>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: KNOWLEDGE GRAPH & MIND MAP -->
+      <div id="ws-tab-graph" class="ws-tab-panel" style="display: none;">
+        <div class="glass-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
+            <div>
+              <h2 style="font-size: 1.15rem;">Knowledge Graph &amp; Mind Map</h2>
+              <p style="font-size: 0.85rem; color: var(--text-secondary);">Nodes are color-coded by mastery (Green ≥ 80%, Amber 40–79%, Red &lt; 40%). Thick borders indicate SM-2 reviews due.</p>
+            </div>
+            <div style="display: flex; gap: 0.5rem;">
+              <button id="btn-graph-mindmap" type="button" class="btn btn-secondary btn-sm">Mind Map (Tree)</button>
+              <button id="btn-graph-concept" type="button" class="btn btn-secondary btn-sm">Concept Map (Links)</button>
+            </div>
+          </div>
+
+          <div id="ws-graph-canvas" class="graph-canvas-box"></div>
+          <div id="ws-graph-inspector" style="margin-top: 0.75rem; padding: 0.75rem; border: 1px solid var(--border-subtle); border-radius: 8px; font-size: 0.88rem; color: var(--text-secondary);">
+            Click any node in the graph to inspect mastery or jump to its notes.
+          </div>
+
+          <form id="form-ws-add-edge" style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--border-subtle);">
+            <select id="ws-edge-source" class="form-select" style="width: auto; min-width: 170px;"></select>
+            <select id="ws-edge-relation" class="form-select" style="width: auto;">
+              <option value="prerequisite">prerequisite of</option>
+              <option value="causes">causes</option>
+              <option value="part_of">part of</option>
+              <option value="contrasts">contrasts with</option>
+              <option value="related">relates to</option>
+            </select>
+            <select id="ws-edge-target" class="form-select" style="width: auto; min-width: 170px;"></select>
+            <input id="ws-edge-label" type="text" class="form-input" style="width: 180px;" placeholder="Optional edge label">
+            <button type="submit" class="btn btn-primary btn-sm">+ Connect Nodes</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- TAB 3: STUDY STUDIO (FEYNMAN + INTERLEAVED PRACTICE) -->
+      <div id="ws-tab-studio" class="ws-tab-panel" style="display: none;">
+        <div class="ws-studio-grid">
+          <!-- Feynman Technique Panel -->
+          <div class="glass-card">
+            <h2 style="font-size: 1.15rem; margin-bottom: 0.35rem;">Feynman Technique Studio</h2>
+            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.9rem;">
+              Explain the selected topic in plain language as if teaching a beginner. Reference notes stay hidden so you expose true gaps.
+            </p>
+            <form id="form-feynman">
+              <div class="form-group">
+                <label class="form-label" for="feynman-topic-select">Topic to Teach Back</label>
+                <select id="feynman-topic-select" class="form-select"></select>
+              </div>
+              <div class="form-group">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">
+                  <label class="form-label" for="feynman-input" style="margin-bottom:0;">Your Plain-Language Explanation</label>
+                  <button id="btn-feynman-mic" type="button" class="btn btn-secondary btn-sm">Voice Dictate</button>
+                </div>
+                <textarea id="feynman-input" class="form-textarea" rows="6" placeholder="Explain how it works, why it happens, and avoid jargon without defining it..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">Analyze Explanation</button>
+            </form>
+
+            <div id="feynman-feedback-box" class="ws-output-box" style="display:none; margin-top: 1rem;"></div>
+
+            <div style="margin-top: 1.25rem; padding-top: 0.75rem; border-top: 1px solid var(--border-subtle);">
+              <div style="font-weight: 600; font-size: 0.88rem; margin-bottom: 0.5rem;">Recent Feynman Sessions</div>
+              <div id="feynman-history-list"></div>
+            </div>
+          </div>
+
+          <!-- Interleaved & Deliberate Practice Panel -->
+          <div class="glass-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+              <h2 style="font-size: 1.15rem;">Interleaved Mixed Practice</h2>
+              <button id="btn-start-interleaved" type="button" class="btn btn-primary btn-sm">Start Mixed Drill</button>
+            </div>
+            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">
+              Interleaves flashcards and diagnostic questions across multiple topics in this bundle to strengthen discrimination and exam readiness.
+            </p>
+            <div id="interleaved-player">
+              <p style="color: var(--text-muted); font-size: 0.88rem;">Click "Start Mixed Drill" to mix recall prompts across your topics.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: BUNDLE SHARING & SETTINGS -->
+      <div id="ws-tab-settings" class="ws-tab-panel" style="display: none;">
+        <div class="glass-card" style="max-width: 680px;">
+          <h2 style="font-size: 1.15rem; margin-bottom: 1rem;">Bundle Goal, Visibility &amp; Sharing</h2>
+          <form id="form-ws-settings">
+            <div class="form-group">
+              <label class="form-label" for="ws-set-name">Bundle Name</label>
+              <input id="ws-set-name" type="text" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="ws-set-goal">Learning Goal</label>
+              <input id="ws-set-goal" type="text" class="form-input" placeholder="e.g. Score 90%+ on Thermodynamics Midterm">
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+              <div class="form-group">
+                <label class="form-label" for="ws-set-visibility">Visibility</label>
+                <select id="ws-set-visibility" class="form-select">
+                  <option value="private">Private (Only Me)</option>
+                  <option value="unlisted">Only with Link</option>
+                  <option value="global">Global (Community Directory)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="ws-set-level">Target Depth</label>
+                <select id="ws-set-level" class="form-select">
+                  <option value="beginner">Beginner</option>
+                  <option value="intermediate">Intermediate</option>
+                  <option value="advanced">Advanced</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label style="display:flex; align-items:center; gap:0.5rem; cursor:pointer; font-size:0.9rem;">
+                <input id="ws-set-enable3d" type="checkbox" checked> Enable 3D WebXR Memory Palace for this Bundle
+              </label>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="ws-share-url">Shareable Link</label>
+              <div style="display:flex; gap:0.5rem;">
+                <input id="ws-share-url" type="text" class="form-input" readonly>
+                <button id="btn-ws-copy-link" type="button" class="btn btn-secondary btn-sm">Copy</button>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Save Settings</button>
+          </form>
+        </div>
       </div>
     </section>
 
@@ -606,14 +879,13 @@
     <section id="screen-progress" class="screen-view">
       <div class="section-header">
         <div>
-          <h1>Learning Telemetry & Retention</h1>
-          <p style="color: var(--text-secondary);">Track your SM-2 spaced repetition decay, memory streaks, and review queues.</p>
+          <h1>Learning Telemetry &amp; Rankings</h1>
+          <p style="color: var(--text-secondary);">Track SM-2 retention, study points, recall streaks, and global learner rankings.</p>
         </div>
       </div>
 
-      <div class="stats-grid" style="margin-top: 2rem;">
+      <div class="stats-grid" style="margin-top: 1.5rem;">
         <div class="glass-card stat-card">
-          <div class="stat-icon emerald">📈</div>
           <div>
             <div class="stat-value" id="progress-retention-rate">91.2%</div>
             <div class="stat-label">Retention Rate</div>
@@ -621,7 +893,6 @@
         </div>
 
         <div class="glass-card stat-card">
-          <div class="stat-icon amber">🔥</div>
           <div>
             <div class="stat-value" id="progress-streak">5 Days</div>
             <div class="stat-label">Consecutive Streak</div>
@@ -629,7 +900,6 @@
         </div>
 
         <div class="glass-card stat-card">
-          <div class="stat-icon indigo">🎓</div>
           <div>
             <div class="stat-value" id="progress-mastered-count">6 / 10</div>
             <div class="stat-label">Concepts Mastered</div>
@@ -637,17 +907,50 @@
         </div>
 
         <div class="glass-card stat-card">
-          <div class="stat-icon cyan">⏰</div>
           <div>
             <div class="stat-value" id="progress-due-count">2</div>
             <div class="stat-label">Pending Reviews</div>
           </div>
         </div>
+
+        <div class="glass-card stat-card">
+          <div>
+            <div class="stat-value" id="progress-xp-points">0 XP</div>
+            <div class="stat-label">Points &amp; Level</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Streak & Points Rankings -->
+      <div class="glass-card" style="margin-top: 1.75rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+          <h2 style="font-size: 1.15rem;">Learner Rankings (Streak + Points)</h2>
+          <div style="display:flex; gap:0.4rem;">
+            <button class="topic-filter-btn active" data-lb-sort="composite">Overall Rank</button>
+            <button class="topic-filter-btn" data-lb-sort="streak">Streak</button>
+            <button class="topic-filter-btn" data-lb-sort="points">XP Points</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="lb-table">
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Learner</th>
+                <th>Level</th>
+                <th>Streak</th>
+                <th>Points</th>
+                <th>Score</th>
+              </tr>
+            </thead>
+            <tbody id="progress-leaderboard-body"></tbody>
+          </table>
+        </div>
       </div>
 
       <!-- Upcoming Review Queue -->
-      <div class="glass-card" style="margin-top: 2rem;">
-        <h2 style="font-size: 1.25rem; margin-bottom: 1rem;">📅 Due for Active Recall Today</h2>
+      <div class="glass-card" style="margin-top: 1.75rem;">
+        <h2 style="font-size: 1.15rem; margin-bottom: 1rem;">Due for Active Recall Today</h2>
         <div id="progress-due-list">
           <!-- Populated by progress.js -->
         </div>
@@ -657,40 +960,70 @@
   </main>
 
   <!-- ========================================================================= -->
-  <!-- MODAL 1: CREATE NEW ROOM                                                  -->
+  <!-- MODAL 1: CREATE NEW BUNDLE                                                -->
   <!-- ========================================================================= -->
   <div id="modal-create-room" class="modal-overlay">
     <div class="modal-content">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-        <h2 style="font-size: 1.35rem;">🏛️ Create New Spatial Room</h2>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+        <h2 style="font-size: 1.25rem;">Create New Study Bundle</h2>
         <button id="btn-close-room-modal" class="btn btn-secondary btn-sm" style="border-radius: 50%; width: 30px; height: 30px; padding: 0;">✕</button>
       </div>
 
       <form id="form-create-room">
         <div class="form-group">
-          <label class="form-label" for="room-name">Room Title</label>
-          <input type="text" id="room-name" class="form-input" placeholder="e.g. Quantum Physics Chamber" required>
+          <label class="form-label" for="room-name">Bundle Title</label>
+          <input type="text" id="room-name" class="form-input" placeholder="e.g. Thermodynamics & Heat Transfer" required>
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="room-theme">Environment Aesthetic & Theme</label>
+          <label class="form-label" for="bundle-goal">Learning Goal (used by the Adaptive Engine)</label>
+          <input type="text" id="bundle-goal" class="form-input" placeholder="e.g. Master Laws of Thermodynamics for finals">
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+          <div class="form-group">
+            <label class="form-label" for="bundle-visibility">Visibility</label>
+            <select id="bundle-visibility" class="form-select">
+              <option value="private">Private</option>
+              <option value="unlisted">Only with Link</option>
+              <option value="global">Global (Community)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="bundle-level">Starting Level</label>
+            <select id="bundle-level" class="form-select">
+              <option value="beginner">Beginner</option>
+              <option value="intermediate" selected>Intermediate</option>
+              <option value="advanced">Advanced</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="room-theme">Optional 3D Memory Palace Theme</label>
           <select id="room-theme" class="form-select" required>
-            <option value="astronomy">🌌 Astronomy & Deep Space (Cosmic Starfield)</option>
-            <option value="biology">🧬 Biology & Cellular Lab (Bio-Luminescent Grid)</option>
-            <option value="cyber_vault">🔐 Cyber Vault (Dark Neon Grid)</option>
-            <option value="modern_gallery">🏛️ Modern Minimalist Gallery</option>
-            <option value="zen_garden">🌿 Zen Botanic Garden</option>
+            <option value="modern_gallery">Modern Study Gallery</option>
+            <option value="astronomy">Astronomy Observatory</option>
+            <option value="biology">Biology &amp; Cellular Lab</option>
+            <option value="zen_garden">Quiet Botanic Study</option>
+            <option value="cyber_vault">Dark Grid Vault</option>
           </select>
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="room-desc">Room Description / Subject Summary</label>
-          <textarea id="room-desc" class="form-textarea" rows="3" placeholder="Describe the topics and knowledge domains mapped inside this room..."></textarea>
+          <label style="display:flex; align-items:center; gap:0.5rem; cursor:pointer; font-size:0.88rem;">
+            <input type="checkbox" id="bundle-enable-3d" checked> Include optional 3D Memory Palace
+          </label>
         </div>
 
-        <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">
+        <div class="form-group">
+          <label class="form-label" for="room-desc">Subject Summary</label>
+          <textarea id="room-desc" class="form-textarea" rows="2" placeholder="Describe the subjects, units, or exams covered in this bundle..."></textarea>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.25rem;">
           <button type="button" id="btn-cancel-room" class="btn btn-secondary">Cancel</button>
-          <button type="submit" class="btn btn-primary">✨ Create Room & Enter</button>
+          <button type="submit" class="btn btn-primary">Create Bundle</button>
         </div>
       </form>
     </div>
@@ -750,6 +1083,15 @@
             <div class="form-group" style="margin-bottom: 0;">
               <label class="form-label" for="concept-model-scale" style="font-size: 0.85rem;">Model Scale Multiplier</label>
               <input type="number" id="concept-model-scale" class="form-input" step="0.0001" value="0.001" placeholder="e.g. 0.001">
+            </div>
+          </div>
+
+          <div style="margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border-subtle);">
+            <label class="form-label" style="font-size: 0.85rem;">Or Generate 3D Model from Text / Reference Image</label>
+            <div style="display: grid; grid-template-columns: 1.4fr 1fr auto; gap: 0.5rem; align-items: center;">
+              <input type="text" id="gen-3d-prompt" class="form-input" placeholder="e.g. DNA Helix, Atom Orbit, Crystal...">
+              <input type="file" id="gen-3d-image" class="form-input" accept=".png,.jpg,.jpeg,.webp" style="padding: 0.35rem 0.5rem;">
+              <button type="button" id="btn-generate-3d" class="btn btn-secondary btn-sm">Generate 3D</button>
             </div>
           </div>
 
@@ -1071,6 +1413,53 @@
     </div>
   </div>
 
+  <!-- MODAL 7: AI & 3D ENGINE SETTINGS                                         -->
+  <!-- ========================================================================= -->
+  <div id="modal-ai-settings" class="modal-overlay">
+    <div class="modal-content" style="max-width: 560px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <div>
+          <h2 style="font-size: 1.25rem;">AI &amp; 3D Engine Settings</h2>
+          <p id="ai-settings-status-text" style="font-size: 0.85rem; color: var(--text-secondary);">Checking engine status...</p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" style="border-radius: 50%; width: 30px; height: 30px; padding: 0;" onclick="document.getElementById('modal-ai-settings').classList.remove('active')">✕</button>
+      </div>
+
+      <form id="form-ai-settings">
+        <div class="form-group">
+          <label class="form-label" for="ai-gemini-key">Google Gemini API Key (Free at aistudio.google.com)</label>
+          <input id="ai-gemini-key" type="password" class="form-input" placeholder="Leave blank to keep existing or skip">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ai-groq-key">Groq API Key (Free at console.groq.com)</label>
+          <input id="ai-groq-key" type="password" class="form-input" placeholder="Leave blank to keep existing or skip">
+        </div>
+        <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 0.6rem;">
+          <div class="form-group">
+            <label class="form-label" for="ai-ollama-url">Local Ollama URL (Zero API Key)</label>
+            <input id="ai-ollama-url" type="text" class="form-input" placeholder="http://localhost:11434">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="ai-ollama-model">Ollama Model</label>
+            <input id="ai-ollama-model" type="text" class="form-input" placeholder="llama3.2">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ai-hf-space">Optional 3D Space Endpoint (Image/Text-to-3D)</label>
+          <input id="ai-hf-space" type="text" class="form-input" placeholder="Optional Gradio/HF proxy URL">
+        </div>
+        <div id="ai-test-result" style="font-size: 0.85rem; margin-bottom: 0.75rem; color: var(--text-secondary);"></div>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
+          <button type="button" id="btn-test-ai-conn" class="btn btn-secondary btn-sm">Test Live Connection</button>
+          <div style="display: flex; gap: 0.5rem;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('modal-ai-settings').classList.remove('active')">Close</button>
+            <button type="submit" class="btn btn-primary btn-sm">Save Keys</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Client Application Scripts -->
   <script src="js/firebase-client.js"></script>
   <script src="js/api.js"></script>
@@ -1083,6 +1472,8 @@
   <script src="js/flashcards.js"></script>
   <script src="js/quiz.js"></script>
   <script src="js/progress.js"></script>
+  <script src="js/workspace.js"></script>
+  <script src="js/leaderboard.js"></script>
   <script src="js/app.js"></script>
 
 </body>

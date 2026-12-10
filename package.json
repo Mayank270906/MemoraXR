@@ -1,23 +1,28 @@
 {
   "name": "memoraxr",
-  "version": "0.2.0",
-  "description": "MemoraXR — Immersive WebXR Memory Palace with Spaced Repetition (SM-2)",
+  "version": "1.0.0",
+  "description": "MemoraXR — Multimodal Learning & Memory Platform (Bundles, Knowledge Graphs, Feynman Studio, OCR/Note Import, SM-2 Spaced Repetition, Active Recall & WebXR Memory Palaces)",
   "main": "backend/server.js",
   "type": "commonjs",
   "scripts": {
     "start": "node backend/server.js",
     "server": "node backend/server.js",
-    "test": "node tests/sm2.test.js && node tests/api.test.js",
+    "test": "node tests/sm2.test.js && node tests/api.test.js && node tests/revamp.test.js",
     "test:sm2": "node tests/sm2.test.js",
-    "test:api": "node tests/api.test.js"
+    "test:api": "node tests/api.test.js",
+    "test:revamp": "node tests/revamp.test.js"
   },
   "keywords": [
+    "learning-platform",
+    "spaced-repetition",
+    "sm-2",
+    "feynman-technique",
+    "knowledge-graph",
+    "active-recall",
+    "ocr",
     "webxr",
     "a-frame",
     "memory-palace",
-    "method-of-loci",
-    "spaced-repetition",
-    "sm-2",
     "education"
   ],
   "author": "MemoraXR Team",
@@ -27,7 +32,14 @@
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
+    "jpeg-js": "^0.4.4",
     "jsonwebtoken": "^9.0.3",
-    "multer": "^2.3.0"
+    "jszip": "^3.10.2",
+    "mammoth": "^1.13.1",
+    "multer": "^2.3.0",
+    "pdf-parse": "^2.4.5",
+    "pngjs": "^7.0.0",
+    "tesseract.js": "^7.0.0",
+    "turndown": "^7.2.5"
   }
 }

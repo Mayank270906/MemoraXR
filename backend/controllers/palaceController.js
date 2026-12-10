@@ -26,21 +26,26 @@ exports.getPalaceById = async (req, res) => {
 
 exports.createPalace = async (req, res) => {
   try {
-    const { name, description, theme } = req.body;
+    const { name, description, theme, goal, targetLevel, visibility, enable3D, tags } = req.body;
     const userId = req.user?.id || req.body.userId || "user_001";
 
     if (!name || name.trim() === "") {
-      return res.status(400).json({ success: false, message: "Palace name is required" });
+      return res.status(400).json({ success: false, message: "Bundle name is required" });
     }
 
     const palace = await db.createPalace({
       name: name.trim(),
       description: description ? description.trim() : "",
+      goal: goal ? goal.trim() : "",
+      targetLevel: targetLevel || "intermediate",
+      visibility: visibility || "private",
+      enable3D: enable3D !== undefined ? Boolean(enable3D) : true,
+      tags: Array.isArray(tags) ? tags : [],
       theme: theme || "modern_study",
       userId
     });
 
-    return res.status(201).json({ success: true, message: "Palace created successfully", palace });
+    return res.status(201).json({ success: true, message: "Bundle created successfully", palace, bundle: palace });
   } catch (error) {
     return res.status(500).json({ success: false, message: error.message });
   }

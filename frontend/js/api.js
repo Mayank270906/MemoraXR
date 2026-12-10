@@ -163,6 +163,189 @@ const API = {
     });
   },
 
+  async generate3DModel(formDataOrObj) {
+    if (formDataOrObj instanceof FormData) {
+      return this.request("/models/generate", {
+        method: "POST",
+        body: formDataOrObj
+      });
+    }
+    return this.request("/models/generate", {
+      method: "POST",
+      body: JSON.stringify(formDataOrObj)
+    });
+  },
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // Bundles, Hierarchical Notes & Knowledge Graph
+  // ───────────────────────────────────────────────────────────────────────────
+  async getBundles(scope = "mine", q = "") {
+    const params = new URLSearchParams();
+    if (scope) params.append("scope", scope);
+    if (q) params.append("q", q);
+    return this.request(`/bundles?${params.toString()}`);
+  },
+
+  async getBundleById(bundleId, token = "") {
+    const qs = token ? `?token=${encodeURIComponent(token)}` : "";
+    return this.request(`/bundles/${bundleId}${qs}`);
+  },
+
+  async getSharedBundle(shareToken) {
+    return this.request(`/bundles/shared/${encodeURIComponent(shareToken)}`);
+  },
+
+  async createBundle(data) {
+    return this.request("/bundles", {
+      method: "POST",
+      body: JSON.stringify(data)
+    });
+  },
+
+  async updateBundle(bundleId, data) {
+    return this.request(`/bundles/${bundleId}`, {
+      method: "PUT",
+      body: JSON.stringify(data)
+    });
+  },
+
+  async cloneBundle(bundleId, token = "") {
+    return this.request(`/bundles/${bundleId}/clone`, {
+      method: "POST",
+      body: JSON.stringify({ token })
+    });
+  },
+
+  async getBundleNodes(bundleId) {
+    return this.request(`/bundles/${bundleId}/nodes`);
+  },
+
+  async createBundleNode(bundleId, data) {
+    return this.request(`/bundles/${bundleId}/nodes`, {
+      method: "POST",
+      body: JSON.stringify(data)
+    });
+  },
+
+  async updateBundleNode(bundleId, nodeId, data) {
+    return this.request(`/bundles/${bundleId}/nodes/${nodeId}`, {
+      method: "PUT",
+      body: JSON.stringify(data)
+    });
+  },
+
+  async deleteBundleNode(bundleId, nodeId) {
+    return this.request(`/bundles/${bundleId}/nodes/${nodeId}`, {
+      method: "DELETE"
+    });
+  },
+
+  async getBundleGraph(bundleId) {
+    return this.request(`/bundles/${bundleId}/graph`);
+  },
+
+  async createGraphEdge(bundleId, data) {
+    return this.request(`/bundles/${bundleId}/graph/edges`, {
+      method: "POST",
+      body: JSON.stringify(data)
+    });
+  },
+
+  async deleteGraphEdge(bundleId, edgeId) {
+    return this.request(`/bundles/${bundleId}/graph/edges/${edgeId}`, {
+      method: "DELETE"
+    });
+  },
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // Multi-Format Note Import & OCR
+  // ───────────────────────────────────────────────────────────────────────────
+  async importNotes(formDataOrJson) {
+    if (formDataOrJson instanceof FormData) {
+      return this.request("/import", { method: "POST", body: formDataOrJson });
+    }
+    return this.request("/import", {
+      method: "POST",
+      body: JSON.stringify(formDataOrJson)
+    });
+  },
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // Adaptive Study Loop, Feynman, Auto-Gen & Leaderboard
+  // ───────────────────────────────────────────────────────────────────────────
+  async getStudyStatus() {
+    return this.request("/study/status");
+  },
+
+  async getAiConfig() {
+    return this.request("/study/config");
+  },
+
+  async saveAiConfig(data) {
+    return this.request("/study/config", {
+      method: "POST",
+      body: JSON.stringify(data)
+    });
+  },
+
+  async testAiConfig() {
+    return this.request("/study/config/test", {
+      method: "POST"
+    });
+  },
+
+  async getAdaptivePlan(bundleId = "") {
+    const qs = bundleId ? `?bundleId=${encodeURIComponent(bundleId)}` : "";
+    return this.request(`/study/adaptive-plan${qs}`);
+  },
+
+  async explainTopic(data) {
+    return this.request("/study/explain", {
+      method: "POST",
+      body: JSON.stringify(data)
+    });
+  },
+
+  async submitFeynman(data) {
+    return this.request("/study/feynman", {
+      method: "POST",
+      body: JSON.stringify(data)
+    });
+  },
+
+  async getFeynmanHistory(bundleId) {
+    return this.request(`/study/feynman/${bundleId}`);
+  },
+
+  async generateFlashcards(data) {
+    return this.request("/study/generate/flashcards", {
+      method: "POST",
+      body: JSON.stringify(data)
+    });
+  },
+
+  async generateTest(data) {
+    return this.request("/study/generate/test", {
+      method: "POST",
+      body: JSON.stringify(data)
+    });
+  },
+
+  async getInterleavedSession(bundleId, limit = 8) {
+    return this.request(`/study/interleaved/${bundleId}?limit=${limit}`);
+  },
+
+  async completeInterleavedSession(data) {
+    return this.request("/study/interleaved/complete", {
+      method: "POST",
+      body: JSON.stringify(data)
+    });
+  },
+
+  async getLeaderboard(sort = "composite") {
+    return this.request(`/study/leaderboard?sort=${encodeURIComponent(sort)}`);
+  },
+
   // ───────────────────────────────────────────────────────────────────────────
   // Reviews & SM-2 Spaced Repetition
   // ───────────────────────────────────────────────────────────────────────────

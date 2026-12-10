@@ -339,7 +339,10 @@ exports.login = async (req, res) => {
 
     let user = mockStore.users.find(u => u.email.toLowerCase() === cleanEmail);
 
-    // Handle demo account fallback if password matches demo12345
+    // Handle demo account fallback if password matches demo12345 (never create duplicate user_001)
+    if (!user && (cleanEmail === "mayank@memoraxr.local" || cleanEmail === "alex@memoraxr.local" || cleanEmail === "demo@memoraxr.local")) {
+      user = mockStore.users.find(u => u.id === "user_001");
+    }
     if (!user && (cleanEmail === "mayank@memoraxr.local" || cleanEmail === "alex@memoraxr.local" || cleanEmail === "demo@memoraxr.local")) {
       const demoPass = "demo12345";
       const salt = await bcrypt.genSalt(10);

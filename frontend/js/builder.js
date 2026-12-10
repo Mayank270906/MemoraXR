@@ -111,29 +111,40 @@ const Builder = {
         const name = document.getElementById("room-name").value.trim();
         const theme = document.getElementById("room-theme").value;
         const description = document.getElementById("room-desc").value.trim();
+        const goal = document.getElementById("bundle-goal")?.value.trim() || "";
+        const visibility = document.getElementById("bundle-visibility")?.value || "private";
+        const targetLevel = document.getElementById("bundle-level")?.value || "intermediate";
+        const enable3D = document.getElementById("bundle-enable-3d") ? document.getElementById("bundle-enable-3d").checked : true;
 
         if (!name) {
-          App.showToast("Please enter a room name.", "error");
+          App.showToast("Please enter a bundle name.", "error");
           return;
         }
 
         try {
-          const res = await API.createPalace({
+          const res = await API.createBundle({
             name,
             theme,
             description,
-            userId: "user_001"
+            goal,
+            visibility,
+            targetLevel,
+            enable3D
           });
 
-          App.showToast(`✨ New Room "${name}" created successfully!`, "success");
+          App.showToast(`Bundle "${name}" created.`, "success");
           closeRoomModal();
 
-          // Refresh and jump straight to the new room
+          // Refresh and open the new bundle workspace
           await App.loadDashboardData();
           await App.loadPalacesList();
-          App.enterPalace(res.palace.id);
+          if (typeof Workspace !== "undefined") {
+            await Workspace.openBundle(res.bundle.id);
+          } else {
+            App.enterPalace(res.bundle.id);
+          }
         } catch (err) {
-          App.showToast("Failed to create room: " + err.message, "error");
+          App.showToast("Failed to create bundle: " + err.message, "error");
         }
       });
     }
@@ -212,6 +223,39 @@ const Builder = {
           }
         } catch (err) {
           App.showToast("Model upload failed: " + err.message, "error");
+        }
+      });
+    }
+
+    // Handle Text / Image to 3D GLB Generation
+    const gen3dBtn = document.getElementById("btn-generate-3d");
+    if (gen3dBtn) {
+      gen3dBtn.addEventListener("click", async () => {
+        const prompt = document.getElementById("gen-3d-prompt")?.value.trim() || document.getElementById("concept-title")?.value.trim();
+        const imgFile = document.getElementById("gen-3d-image")?.files?.[0];
+        if (!prompt && !imgFile) {
+          App.showToast("Enter a 3D prompt (e.g. 'DNA Helix' or 'Atom Orbit') or attach an image.", "error");
+          return;
+        }
+        try {
+          gen3dBtn.disabled = true;
+          gen3dBtn.textContent = "Generating...";
+          const fd = new FormData();
+          fd.append("prompt", prompt || "Study Artifact");
+          if (imgFile) fd.append("image", imgFile);
+          const res = await API.generate3DModel(fd);
+          if (res && res.model) {
+            if (modelUrlInput) modelUrlInput.value = res.model.url;
+            const scaleInput = document.getElementById("concept-model-scale");
+            if (scaleInput) scaleInput.value = "1.0";
+            await this.fetchAvailableModels();
+            App.showToast(`Generated 3D model (${res.model.engine})`, "success");
+          }
+        } catch (err) {
+          App.showToast("3D generation failed: " + err.message, "error");
+        } finally {
+          gen3dBtn.disabled = false;
+          gen3dBtn.textContent = "Generate 3D";
         }
       });
     }

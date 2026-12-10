@@ -1,5 +1,6 @@
 const mockStore = require("../services/mockStore");
 const { calculateSM2 } = require("../services/sm2");
+const { awardXp } = require("../services/statsService");
 const db = require("../config/db");
 
 /**
@@ -552,6 +553,18 @@ exports.submitTest = async (req, res) => {
       submittedAt: new Date().toISOString()
     };
     mockStore.testSubmissions.push(submissionRecord);
+
+    if (isMastered) {
+      awardXp(userId, "test_mastery_100", null, { testId, conceptId: targetConceptId, score });
+    }
+    if (palaceId && Array.isArray(mockStore.bundleNodes)) {
+      mockStore.bundleNodes
+        .filter(n => n.bundleId === palaceId && n.nodeType === "topic" && (!targetConceptId || n.linkedConceptId === targetConceptId))
+        .forEach(n => {
+          n.masteryScore = Math.max(n.masteryScore || 0, score);
+          n.updatedAt = new Date().toISOString();
+        });
+    }
 
     if (mockStore.saveToFile) mockStore.saveToFile();
 
