@@ -506,6 +506,8 @@ a-scene {
   transform: translateX(-50%);
   width: 90%;
   max-width: 680px;
+  max-height: 55vh;
+  overflow-y: auto;
   z-index: 25;
   background: rgba(250, 244, 230, 0.96);
   backdrop-filter: blur(20px);
@@ -708,17 +710,15 @@ a-scene {
 /* Modals */
 .modal-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0;
   background: rgba(0, 0, 0, 0.75);
   backdrop-filter: blur(8px);
   z-index: 1000;
   display: none;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  padding: 1.5rem;
+  padding: 1.25rem 1rem;
+  overflow-y: auto;
 }
 
 .modal-overlay.active {
@@ -726,12 +726,15 @@ a-scene {
 }
 
 .modal-content {
-  max-width: 540px;
+  max-width: 560px;
   width: 100%;
+  margin: auto;
+  max-height: calc(100vh - 2.5rem);
+  overflow-y: auto;
   background: var(--bg-secondary);
   border: 1px solid var(--border-accent);
-  border-radius: 18px;
-  padding: 2rem;
+  border-radius: 14px;
+  padding: 1.5rem 1.75rem;
   box-shadow: var(--shadow-lg);
   position: relative;
 }
@@ -771,10 +774,26 @@ a-scene {
 
 /* Responsive Breakpoints */
 @media (max-width: 768px) {
-  .nav-links { display: none; }
+  .navbar {
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    padding: 0.75rem 1rem;
+  }
+  .nav-links {
+    order: 3;
+    width: 100%;
+    gap: 0.4rem;
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+  }
+  .nav-link {
+    white-space: nowrap;
+    font-size: 0.85rem;
+  }
   .scene-container { height: 60vh; }
   .stats-grid { grid-template-columns: 1fr; }
   .scene-toolbar { flex-direction: column; gap: 0.5rem; align-items: stretch; }
+  .modal-content { padding: 1.15rem; }
 }
 
 /* ==========================================================================
@@ -1041,6 +1060,7 @@ a-scene {
   align-items: center;
   text-align: center;
   box-sizing: border-box;
+  overflow-y: auto;
 }
 
 .study-card-front {

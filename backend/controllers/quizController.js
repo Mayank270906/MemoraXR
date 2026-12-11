@@ -1,5 +1,6 @@
 const mockStore = require("../services/mockStore");
 const { calculateSM2 } = require("../services/sm2");
+const { updateBKT } = require("../services/bkt");
 const { awardXp } = require("../services/statsService");
 const db = require("../config/db");
 
@@ -561,7 +562,10 @@ exports.submitTest = async (req, res) => {
       mockStore.bundleNodes
         .filter(n => n.bundleId === palaceId && n.nodeType === "topic" && (!targetConceptId || n.linkedConceptId === targetConceptId))
         .forEach(n => {
-          n.masteryScore = Math.max(n.masteryScore || 0, score);
+          const prior = typeof n.bktProbability === "number" ? n.bktProbability : ((n.masteryScore || 25) / 100);
+          const bkt = updateBKT(prior, score >= 75, 1.2);
+          n.bktProbability = bkt.bktProbability;
+          n.masteryScore = score === 100 ? Math.max(bkt.masteryScore, 95) : bkt.masteryScore;
           n.updatedAt = new Date().toISOString();
         });
     }

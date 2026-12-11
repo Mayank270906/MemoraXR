@@ -178,6 +178,20 @@ server.listen(PORT, async () => {
       assert.strictEqual(rFc.status, 200);
       assert(rFc.data.savedCount >= 1);
 
+      // Verify FSRS-6 interval previews and review scheduling
+      const listFc = await req(`/flashcards?palaceId=${createdBundleId}`);
+      assert.strictEqual(listFc.status, 200);
+      const firstCard = listFc.data.flashcards[0];
+      assert(firstCard.intervalPreviews && firstCard.intervalPreviews.fsrs && firstCard.intervalPreviews.sm2);
+
+      const revFc = await req(`/flashcards/${firstCard.id}/review`, {
+        method: "POST",
+        body: JSON.stringify({ quality: 4, scheduler: "fsrs" })
+      });
+      assert.strictEqual(revFc.status, 200);
+      assert.strictEqual(revFc.data.scheduler, "fsrs");
+      assert(revFc.data.fsrs && typeof revFc.data.fsrs.stability === "number");
+
       const rTest = await req("/study/generate/test", {
         method: "POST",
         body: JSON.stringify({ bundleId: createdBundleId, topicId: topicNodeId, count: 3, save: true })
@@ -193,19 +207,41 @@ server.listen(PORT, async () => {
       console.log("PASS 7: Explain-at-level, Auto-Flashcards, and Auto-Test (no fake distractors) verified");
     }
 
-    // 8. Feynman Technique Studio + Adaptive Plan + Interleaving
+    // 8. Feynman Fault Detection + BKT Penalty + Tutor + Short-Answer Grader + Adaptive Plan
     {
-      const rFeyn = await req("/study/feynman", {
+      // Set starting mastery to 60% so a wrong claim must strictly lower it
+      await req(`/bundles/${createdBundleId}/nodes/${topicNodeId}`, {
+        method: "PUT",
+        body: JSON.stringify({ masteryScore: 60 })
+      });
+
+      const rWrong = await req("/study/feynman", {
         method: "POST",
         body: JSON.stringify({
           bundleId: createdBundleId,
           topicId: topicNodeId,
-          explanation: "Entropy measures how spread out thermal energy is because heat flows spontaneously from hot to cold, which increases total disorder in an isolated system."
+          explanation: "Total entropy of an isolated system decreases during spontaneous processes and never increases."
         })
       });
-      assert.strictEqual(rFeyn.status, 200);
-      assert(typeof rFeyn.data.session.overallScore === "number");
-      assert(rFeyn.data.xpAwarded > 0);
+      assert.strictEqual(rWrong.status, 200);
+      assert.strictEqual(rWrong.data.session.passed, false, "Wrong explanation must NOT pass");
+      assert(rWrong.data.session.factualErrors.length >= 1, "Must detect contradiction against reference notes");
+      assert.strictEqual(rWrong.data.xpAwarded, 0, "Failed Feynman must award 0 XP");
+      assert(rWrong.data.session.masteryDelta < 0, `Mastery must drop on fault, got delta=${rWrong.data.session.masteryDelta}`);
+
+      const rTutor = await req("/study/tutor", {
+        method: "POST",
+        body: JSON.stringify({ bundleId: createdBundleId, question: "Explain entropy and Carnot efficiency", mode: "explain" })
+      });
+      assert.strictEqual(rTutor.status, 200);
+      assert(rTutor.data.reply && rTutor.data.reply.length > 10);
+
+      const rGrade = await req("/study/grade-answer", {
+        method: "POST",
+        body: JSON.stringify({ topicId: topicNodeId, question: "What is entropy?", answer: "Energy dispersal per unit temperature" })
+      });
+      assert.strictEqual(rGrade.status, 200);
+      assert(typeof rGrade.data.score === "number");
 
       const rPlan = await req(`/study/adaptive-plan?bundleId=${createdBundleId}`);
       assert.strictEqual(rPlan.status, 200);
@@ -214,7 +250,7 @@ server.listen(PORT, async () => {
       const rInter = await req(`/study/interleaved/${createdBundleId}`);
       assert.strictEqual(rInter.status, 200);
       assert(rInter.data.items.length >= 1);
-      console.log("PASS 8: Feynman evaluation, Adaptive Path & Interleaved drill verified");
+      console.log("PASS 8: Feynman fault detection, BKT mastery penalty, Tutor, Short-Answer Grader & Interleaving verified");
     }
 
     // 9. Rankings / Leaderboard (with zero duplicate users)
@@ -240,7 +276,7 @@ server.listen(PORT, async () => {
     {
       const r3d = await req("/models/generate", {
         method: "POST",
-        body: JSON.stringify({ prompt: "DNA Helix Molecule" })
+        body: JSON.stringify({ prompt: "Rocket Shuttle" })
       });
       assert.strictEqual(r3d.status, 201);
       assert(r3d.data.model.url.endsWith(".glb"));

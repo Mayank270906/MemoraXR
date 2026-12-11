@@ -342,6 +342,27 @@ const API = {
     });
   },
 
+  async askTutor(data) {
+    return this.request("/study/tutor", {
+      method: "POST",
+      body: JSON.stringify(data)
+    });
+  },
+
+  async gradeShortAnswer(data) {
+    return this.request("/study/grade-answer", {
+      method: "POST",
+      body: JSON.stringify(data)
+    });
+  },
+
+  async autoOrganizeBundle(data) {
+    return this.request("/study/auto-organize", {
+      method: "POST",
+      body: JSON.stringify(data)
+    });
+  },
+
   async getLeaderboard(sort = "composite") {
     return this.request(`/study/leaderboard?sort=${encodeURIComponent(sort)}`);
   },
@@ -444,10 +465,10 @@ const API = {
     });
   },
 
-  async reviewFlashcard(cardId, quality) {
+  async reviewFlashcard(cardId, quality, scheduler = "fsrs") {
     return this.request(`/flashcards/${cardId}/review`, {
       method: "POST",
-      body: JSON.stringify({ quality })
+      body: JSON.stringify({ quality, scheduler })
     });
   },
 

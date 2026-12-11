@@ -117,6 +117,60 @@ function createTorusGeometry(majorR = 0.75, minorR = 0.06, radialSegs = 28, tubu
   return { positions, normals, indices };
 }
 
+function createCylinderGeometry(radiusTop = 0.25, radiusBottom = 0.25, height = 1.0, segs = 20) {
+  const positions = [], normals = [], indices = [];
+  const halfH = height / 2;
+
+  for (let i = 0; i <= segs; i++) {
+    const u = (i / segs) * Math.PI * 2;
+    const cu = Math.cos(u), su = Math.sin(u);
+    positions.push(radiusTop * cu, halfH, radiusTop * su);
+    normals.push(cu, 0, su);
+    positions.push(radiusBottom * cu, -halfH, radiusBottom * su);
+    normals.push(cu, 0, su);
+  }
+  for (let i = 0; i < segs; i++) {
+    const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
+    indices.push(a, b, c, b, d, c);
+  }
+
+  // Bottom cap
+  const botCenterIdx = positions.length / 3;
+  positions.push(0, -halfH, 0);
+  normals.push(0, -1, 0);
+  const botRingStart = positions.length / 3;
+  for (let i = 0; i <= segs; i++) {
+    const u = (i / segs) * Math.PI * 2;
+    positions.push(radiusBottom * Math.cos(u), -halfH, radiusBottom * Math.sin(u));
+    normals.push(0, -1, 0);
+  }
+  for (let i = 0; i < segs; i++) {
+    indices.push(botCenterIdx, botRingStart + i + 1, botRingStart + i);
+  }
+
+  // Top cap (if radiusTop > 0)
+  if (radiusTop > 0.001) {
+    const topCenterIdx = positions.length / 3;
+    positions.push(0, halfH, 0);
+    normals.push(0, 1, 0);
+    const topRingStart = positions.length / 3;
+    for (let i = 0; i <= segs; i++) {
+      const u = (i / segs) * Math.PI * 2;
+      positions.push(radiusTop * Math.cos(u), halfH, radiusTop * Math.sin(u));
+      normals.push(0, 1, 0);
+    }
+    for (let i = 0; i < segs; i++) {
+      indices.push(topCenterIdx, topRingStart + i, topRingStart + i + 1);
+    }
+  }
+
+  return { positions, normals, indices };
+}
+
+function createConeGeometry(radius = 0.4, height = 0.9, segs = 20) {
+  return createCylinderGeometry(0.001, radius, height, segs);
+}
+
 // ── Real Image Pixel-to-3D Relief Mesh Reconstruction ────────────────────────
 function decodeImagePixels(buffer, mimeType = "") {
   const isPng = buffer.slice(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) || mimeType.includes("png");
@@ -308,8 +362,11 @@ function buildProceduralPartsForPrompt(prompt) {
       { geometry: createBoxGeometry(1.1, 0.14, 1.1), translation: [0, 0.07, 0], color: [0.28, 0.3, 0.35, 1] }
     ];
   }
-  if (/(dna|helix|molecule|chem|bond|protein|cell|gene|bio)/.test(p)) {
-    const parts = [{ geometry: createBoxGeometry(0.9, 0.12, 0.9), translation: [0, 0.06, 0], color: [0.25, 0.28, 0.32, 1] }];
+  if (/(dna|helix|molecule|chem|bond|protein|cell|gene|bio|flask|lab)/.test(p)) {
+    const parts = [
+      { geometry: createCylinderGeometry(0.45, 0.5, 0.12), translation: [0, 0.06, 0], color: [0.25, 0.28, 0.32, 1] },
+      { geometry: createCylinderGeometry(0.03, 0.03, 1.6), translation: [0, 0.9, 0], color: [0.55, 0.6, 0.68, 1] }
+    ];
     for (let i = 0; i < 6; i++) {
       const y = 0.3 + i * 0.26;
       const angle = i * 0.8;
@@ -319,10 +376,11 @@ function buildProceduralPartsForPrompt(prompt) {
     }
     return parts;
   }
-  if (/(crystal|pyramid|gem|tower|monument|prism|diamond)/.test(p)) {
+  if (/(rocket|space|shuttle|cone|pyramid|crystal|gem|tower|monument|prism|diamond)/.test(p)) {
     return [
-      { geometry: createOctahedronGeometry(0.65), translation: [0, 0.95, 0], color: [0.32, 0.68, 0.88, 1], metallic: 0.45, roughness: 0.2 },
-      { geometry: createBoxGeometry(1.0, 0.25, 1.0), translation: [0, 0.125, 0], color: [0.3, 0.32, 0.38, 1] }
+      { geometry: createCylinderGeometry(0.48, 0.55, 0.18), translation: [0, 0.09, 0], color: [0.28, 0.3, 0.36, 1] },
+      { geometry: createCylinderGeometry(0.24, 0.28, 0.95), translation: [0, 0.65, 0], color: [0.85, 0.87, 0.9, 1], metallic: 0.35 },
+      { geometry: createConeGeometry(0.26, 0.45), translation: [0, 1.35, 0], color: [0.82, 0.28, 0.24, 1], metallic: 0.3 }
     ];
   }
   if (/(book|stack|tree|graph|algorithm|data|node|memory)/.test(p)) {
@@ -353,6 +411,8 @@ async function tryLLMComposedParts(prompt) {
       if (shape === "sphere") geometry = createSphereGeometry(Math.max(0.08, Math.min(1.5, s[0] || 0.35)));
       else if (shape === "torus") geometry = createTorusGeometry(Math.max(0.15, Math.min(1.5, s[0] || 0.6)), Math.max(0.02, Math.min(0.3, s[1] || 0.05)));
       else if (shape === "octahedron") geometry = createOctahedronGeometry(Math.max(0.1, Math.min(1.5, s[0] || 0.45)));
+      else if (shape === "cylinder") geometry = createCylinderGeometry(Math.max(0.05, s[0] || 0.2), Math.max(0.05, s[0] || 0.2), Math.max(0.1, s[1] || 0.8));
+      else if (shape === "cone") geometry = createConeGeometry(Math.max(0.08, s[0] || 0.35), Math.max(0.15, s[1] || 0.8));
       else geometry = createBoxGeometry(Math.max(0.1, Math.min(2, s[0] || 0.5)), Math.max(0.1, Math.min(2, s[1] || 0.5)), Math.max(0.1, Math.min(2, s[2] || 0.5)));
 
       const t = Array.isArray(spec.translation) && spec.translation.length === 3 ? spec.translation.map(Number) : [0, 0.5, 0];

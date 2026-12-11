@@ -7,9 +7,22 @@ const Flashcards = {
   studyQueue: [],
   currentStudyIndex: 0,
   isFlipped: false,
+  scheduler: "fsrs", // "fsrs" | "sm2"
 
   init() {
     this.bindEvents();
+    const schedSel = document.getElementById("fc-scheduler-select");
+    if (schedSel) {
+      schedSel.value = this.scheduler;
+      schedSel.addEventListener("change", (e) => {
+        this.scheduler = e.target.value;
+        const badge = document.getElementById("study-scheduler-badge");
+        if (badge) badge.textContent = this.scheduler === "fsrs" ? "FSRS-6 Adaptive Recall" : "SM-2 Spaced Recall";
+        if (this.studyQueue.length > 0 && this.currentStudyIndex < this.studyQueue.length) {
+          this.updateIntervalPreviews(this.studyQueue[this.currentStudyIndex]);
+        }
+      });
+    }
   },
 
   bindEvents() {
@@ -245,6 +258,19 @@ const Flashcards = {
 
     if (flipBtn) flipBtn.style.display = "inline-flex";
     if (sm2Controls) sm2Controls.style.display = "none";
+
+    this.updateIntervalPreviews(card);
+  },
+
+  updateIntervalPreviews(card) {
+    const previews = card?.intervalPreviews?.[this.scheduler] || {};
+    document.querySelectorAll("[data-sm2-quality]").forEach(btn => {
+      const q = btn.getAttribute("data-sm2-quality");
+      const small = btn.querySelector("small");
+      if (small && previews[q]) {
+        small.textContent = previews[q];
+      }
+    });
   },
 
   flipCard() {
@@ -271,9 +297,15 @@ const Flashcards = {
     if (!card) return;
 
     try {
-      const res = await API.reviewFlashcard(card.id, quality);
+      const res = await API.reviewFlashcard(card.id, quality, this.scheduler);
       if (res && res.sm2) {
         card.sm2 = res.sm2;
+      }
+      if (res && res.fsrs) {
+        card.fsrs = res.fsrs;
+      }
+      if (res && res.intervalPreviews) {
+        card.intervalPreviews = res.intervalPreviews;
       }
     } catch (_) {}
 

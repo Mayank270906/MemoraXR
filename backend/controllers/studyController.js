@@ -4,6 +4,7 @@ const db = require("../config/db");
 const mockStore = require("../services/mockStore");
 const aiService = require("../services/aiService");
 const adaptiveService = require("../services/adaptiveService");
+const { updateBKT } = require("../services/bkt");
 const { awardXp, getLeaderboard, calculateUserTelemetry } = require("../services/statsService");
 
 const ENV_PATH = path.join(__dirname, "../../.env");
@@ -29,24 +30,33 @@ function upsertEnvKeys(updates) {
   fs.writeFileSync(ENV_PATH, updatedLines.join("\n").replace(/\n{3,}/g, "\n\n"), "utf-8");
 }
 
-exports.getAiConfig = (req, res) => {
+exports.getAiConfig = async (req, res) => {
+  const ollama = await aiService.detectLocalOllama(true);
+  const activeProvider = await aiService.getActiveProviderNameAsync();
   res.json({
     success: true,
-    activeProvider: aiService.getActiveProviderName(),
+    activeProvider,
+    ollama: {
+      serverReachable: ollama.serverReachable,
+      available: ollama.available,
+      url: ollama.url,
+      selectedModel: ollama.selectedModel,
+      models: ollama.models
+    },
     configured: {
       gemini: Boolean(process.env.GEMINI_API_KEY),
       geminiModel: process.env.GEMINI_MODEL || "gemini-2.0-flash",
       groq: Boolean(process.env.GROQ_API_KEY),
       groqModel: process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
-      ollamaUrl: process.env.OLLAMA_URL || "",
-      ollamaModel: process.env.OLLAMA_MODEL || "llama3.2",
+      ollamaUrl: process.env.OLLAMA_URL || ollama.url || "",
+      ollamaModel: process.env.OLLAMA_MODEL || ollama.selectedModel || "qwen2.5:7b",
       hfToken: Boolean(process.env.HF_TOKEN),
       hf3dSpaceUrl: process.env.HF_3D_SPACE_URL || ""
     }
   });
 };
 
-exports.saveAiConfig = (req, res) => {
+exports.saveAiConfig = async (req, res) => {
   try {
     const allowed = [
       "GEMINI_API_KEY",
@@ -68,11 +78,12 @@ exports.saveAiConfig = (req, res) => {
     });
 
     upsertEnvKeys(updates);
+    await aiService.detectLocalOllama(true);
 
     res.json({
       success: true,
       message: "AI provider settings saved.",
-      activeProvider: aiService.getActiveProviderName()
+      activeProvider: await aiService.getActiveProviderNameAsync()
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -168,6 +179,22 @@ exports.submitFeynman = async (req, res) => {
 
     const evaluation = await aiService.evaluateFeynmanExplanation(resolvedTitle, resolvedRef, explanation);
 
+    let masteryBefore = node ? (node.masteryScore || 25) : 0;
+    let masteryAfter = masteryBefore;
+    if (node) {
+      const prior = typeof node.bktProbability === "number" ? node.bktProbability : (masteryBefore / 100);
+      const bkt = updateBKT(prior, Boolean(evaluation.passed), 1.35);
+      masteryAfter = bkt.masteryScore;
+      await db.updateBundleNode(node.id, {
+        feynmanScore: evaluation.overallScore,
+        bktProbability: bkt.bktProbability,
+        masteryScore: bkt.masteryScore,
+        misconceptions: evaluation.misconceptions.length > 0
+          ? evaluation.misconceptions
+          : (evaluation.passed ? [] : evaluation.missingConcepts.slice(0, 3))
+      });
+    }
+
     if (!Array.isArray(mockStore.feynmanSessions)) mockStore.feynmanSessions = [];
     const session = {
       id: `feyn_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -176,29 +203,25 @@ exports.submitFeynman = async (req, res) => {
       topicId: topicId || null,
       topicTitle: resolvedTitle,
       userExplanation: explanation.trim(),
+      masteryBefore,
+      masteryAfter,
+      masteryDelta: masteryAfter - masteryBefore,
       ...evaluation,
       createdAt: new Date().toISOString()
     };
     mockStore.feynmanSessions.unshift(session);
 
-    // Update topic node mastery & misconceptions based on Feynman diagnosis
-    if (node) {
-      const blendedMastery = Math.round(((node.masteryScore || 0) * 0.4) + (evaluation.overallScore * 0.6));
-      await db.updateBundleNode(node.id, {
-        feynmanScore: evaluation.overallScore,
-        masteryScore: Math.max(node.masteryScore || 0, blendedMastery),
-        misconceptions: evaluation.misconceptions.length > 0 ? evaluation.misconceptions : evaluation.missingConcepts.slice(0, 2)
-      });
+    let xpAwarded = 0;
+    if (evaluation.passed) {
+      const xpEvent = awardXp(userId, "feynman_pass", 35, { topicId, score: evaluation.overallScore });
+      xpAwarded = xpEvent.points;
     }
-
-    const bonusXp = evaluation.overallScore >= 75 ? 35 : 20;
-    const xpEvent = awardXp(userId, "feynman_pass", bonusXp, { topicId, score: evaluation.overallScore });
     if (mockStore.saveToFile) mockStore.saveToFile();
 
     return res.json({
       success: true,
       session,
-      xpAwarded: xpEvent.points,
+      xpAwarded,
       telemetry: calculateUserTelemetry(userId)
     });
   } catch (error) {
@@ -380,6 +403,129 @@ exports.getLeaderboard = (req, res) => {
     const sortBy = req.query.sort || "composite";
     const rankings = getLeaderboard(sortBy, userId);
     return res.json({ success: true, sortBy, rankings });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+exports.askTutor = async (req, res) => {
+  try {
+    const { bundleId, question, mode = "explain", history = [] } = req.body;
+    if (!question || !question.trim()) {
+      return res.status(400).json({ success: false, message: "Ask a question or share your reasoning first." });
+    }
+    const bundle = bundleId ? await db.getPalaceById(bundleId) : null;
+    const nodes = bundleId ? await db.getBundleNodes(bundleId) : [];
+
+    const result = await aiService.askStudyTutor({
+      bundleName: bundle ? bundle.name : "Study Bundle",
+      goal: bundle ? bundle.goal : "",
+      nodes,
+      userQuestion: question.trim(),
+      mode,
+      history
+    });
+
+    return res.json({ success: true, ...result });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+exports.gradeShortAnswer = async (req, res) => {
+  try {
+    const userId = req.user?.id || req.body.userId || "user_001";
+    const { topicId, question, answer } = req.body;
+    const node = topicId ? await db.getNodeById(topicId) : null;
+    const refText = node ? (node.contentMarkdown || node.summary || "") : "";
+    const title = node ? node.title : "Topic";
+
+    const graded = await aiService.gradeShortAnswer(title, refText, question || `Explain ${title}`, answer);
+
+    let masteryAfter = node ? (node.masteryScore || 25) : 0;
+    if (node) {
+      const prior = typeof node.bktProbability === "number" ? node.bktProbability : (masteryAfter / 100);
+      const bkt = updateBKT(prior, Boolean(graded.passed), 1.0);
+      masteryAfter = bkt.masteryScore;
+      await db.updateBundleNode(node.id, {
+        bktProbability: bkt.bktProbability,
+        masteryScore: bkt.masteryScore
+      });
+    }
+
+    let xpAwarded = 0;
+    if (graded.passed) {
+      xpAwarded = awardXp(userId, "elaboration_drill", 15, { topicId, score: graded.score }).points;
+    }
+
+    return res.json({ success: true, ...graded, masteryAfter, xpAwarded });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+exports.autoOrganizeBundle = async (req, res) => {
+  try {
+    const userId = req.user?.id || req.body.userId || "user_001";
+    const { bundleId, nodeId, title, text } = req.body;
+    if (!bundleId) return res.status(400).json({ success: false, message: "bundleId is required." });
+
+    let sourceTitle = title || "Study Material";
+    let sourceText = text || "";
+    let parentId = null;
+
+    if (nodeId) {
+      const node = await db.getNodeById(nodeId);
+      if (node) {
+        sourceTitle = node.title;
+        sourceText = node.contentMarkdown || node.summary || sourceText;
+        parentId = node.id;
+      }
+    }
+    if (!sourceText.trim()) {
+      return res.status(400).json({ success: false, message: "No note text found to organize." });
+    }
+
+    const extracted = await aiService.extractConceptsAndEdges(sourceTitle, sourceText);
+    const createdTopics = [];
+    const titleToId = new Map();
+
+    for (const t of extracted.topics) {
+      const created = await db.createBundleNode(bundleId, {
+        userId,
+        parentId,
+        nodeType: "topic",
+        title: t.title,
+        summary: t.summary || "",
+        contentMarkdown: t.contentMarkdown || `# ${t.title}`
+      });
+      createdTopics.push(created);
+      titleToId.set(t.title.toLowerCase(), created.id);
+    }
+
+    const createdEdges = [];
+    for (const e of (extracted.edges || [])) {
+      const srcId = titleToId.get(String(e.sourceTitle || "").toLowerCase());
+      const tgtId = titleToId.get(String(e.targetTitle || "").toLowerCase());
+      if (srcId && tgtId && srcId !== tgtId) {
+        const edge = await db.createGraphEdge(bundleId, {
+          sourceNodeId: srcId,
+          targetNodeId: tgtId,
+          relation: e.relation || "prerequisite",
+          label: e.label || e.relation
+        });
+        createdEdges.push(edge);
+      }
+    }
+
+    return res.status(201).json({
+      success: true,
+      provider: extracted.provider,
+      createdTopicsCount: createdTopics.length,
+      createdEdgesCount: createdEdges.length,
+      topics: createdTopics,
+      edges: createdEdges
+    });
   } catch (error) {
     return res.status(500).json({ success: false, message: error.message });
   }

@@ -19,6 +19,10 @@ router.post("/generate/test", authOptional, studyController.generateTest);
 router.get("/interleaved/:bundleId", authOptional, studyController.getInterleavedSession);
 router.post("/interleaved/complete", authOptional, studyController.completeInterleavedSession);
 
+router.post("/tutor", authOptional, studyController.askTutor);
+router.post("/grade-answer", authOptional, studyController.gradeShortAnswer);
+router.post("/auto-organize", authOptional, studyController.autoOrganizeBundle);
+
 router.get("/leaderboard", authOptional, studyController.getLeaderboard);
 
 module.exports = router;

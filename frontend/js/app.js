@@ -101,13 +101,18 @@ const App = {
       editModeBtn.addEventListener("click", () => EditMode.toggle());
     }
 
-    // Keyboard 'Escape' key to close HUD, edit panel, and modals
+    // Keyboard 'Escape' key and backdrop click to close HUD, edit panel, and modals
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         if (typeof Hotspots !== 'undefined') Hotspots.closeHUD();
         if (typeof EditMode !== 'undefined' && EditMode.active) EditMode.toggle();
         document.querySelectorAll(".modal-overlay.active").forEach(m => m.classList.remove("active"));
       }
+    });
+    document.querySelectorAll(".modal-overlay").forEach(overlay => {
+      overlay.addEventListener("click", (e) => {
+        if (e.target === overlay) overlay.classList.remove("active");
+      });
     });
   },
 
@@ -406,9 +411,20 @@ const App = {
         const olUrl = document.getElementById("ai-ollama-url");
         const olMod = document.getElementById("ai-ollama-model");
         const hfSp = document.getElementById("ai-hf-space");
+        const olHint = document.getElementById("ai-ollama-hint");
         if (olUrl && cfg.configured?.ollamaUrl) olUrl.value = cfg.configured.ollamaUrl;
         if (olMod && cfg.configured?.ollamaModel) olMod.value = cfg.configured.ollamaModel;
         if (hfSp && cfg.configured?.hf3dSpaceUrl) hfSp.value = cfg.configured.hf3dSpaceUrl;
+        if (olHint) {
+          const ol = cfg.ollama || {};
+          if (ol.available && ol.models?.length) {
+            olHint.innerHTML = `Local Ollama online (${ol.models.length} model(s): <strong>${ol.models.map(m => m.name).join(", ")}</strong>). Active: <strong>${ol.selectedModel}</strong>`;
+          } else if (ol.serverReachable) {
+            olHint.innerHTML = `Ollama server is running, but no models are installed. Run in terminal: <code>ollama pull qwen2.5:7b</code>`;
+          } else {
+            olHint.innerHTML = `Ollama not running. Start local GPU AI in terminal: <code>ollama serve</code> then <code>ollama pull qwen2.5:7b</code>`;
+          }
+        }
       } catch (_) {}
     };
 

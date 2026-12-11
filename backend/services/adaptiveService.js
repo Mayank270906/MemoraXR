@@ -140,6 +140,10 @@ function buildInterleavedSession(bundleId, limit = 8) {
   questions.forEach(q => {
     const key = q.topicId || q.conceptId || "general";
     if (!buckets.has(key)) buckets.set(key, []);
+    const topicNode = nodes.find(n => n.id === q.topicId || (q.conceptId && n.linkedConceptId === q.conceptId));
+    const scaffoldHint = topicNode?.summary
+      ? `Topic context: ${topicNode.summary}`
+      : (q.explanation ? `Focus on: ${String(q.explanation).split(/[.;]/)[0]}` : "");
     buckets.get(key).push({
       itemType: "mcq",
       id: q.id,
@@ -147,7 +151,8 @@ function buildInterleavedSession(bundleId, limit = 8) {
       prompt: q.question,
       options: q.options,
       correctAnswerIndex: q.correctAnswerIndex,
-      explanation: q.explanation
+      explanation: q.explanation,
+      hint: scaffoldHint
     });
   });
 

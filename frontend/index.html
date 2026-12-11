@@ -280,6 +280,7 @@
                 <button type="button" class="btn btn-secondary btn-sm" data-explain-level="technical">Explain: Deep</button>
                 <button id="btn-ws-gen-fc" type="button" class="btn btn-outline-cyan btn-sm">Auto Flashcards</button>
                 <button id="btn-ws-gen-test" type="button" class="btn btn-outline-cyan btn-sm">Auto Test</button>
+                <button id="btn-ws-auto-organize" type="button" class="btn btn-secondary btn-sm">Auto-Split to Graph</button>
                 <button id="btn-ws-to-feynman" type="button" class="btn btn-primary btn-sm">Feynman Teach-Back</button>
               </div>
 
@@ -389,17 +390,48 @@
             </div>
           </div>
 
-          <!-- Interleaved & Deliberate Practice Panel -->
-          <div class="glass-card">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
-              <h2 style="font-size: 1.15rem;">Interleaved Mixed Practice</h2>
-              <button id="btn-start-interleaved" type="button" class="btn btn-primary btn-sm">Start Mixed Drill</button>
+          <!-- Interleaved & Deliberate Practice + AI Study Tutor Column -->
+          <div style="display:flex; flex-direction:column; gap:1rem;">
+            <div class="glass-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+                <h2 style="font-size: 1.15rem;">AI Study Tutor (Grounded in Bundle)</h2>
+                <select id="tutor-mode-select" class="form-select btn-sm" style="width:auto;">
+                  <option value="explain">Mode: Explain Clearly</option>
+                  <option value="quiz_me">Mode: Quiz Me (Socratic)</option>
+                  <option value="debug_thinking">Mode: Debug My Thinking</option>
+                </select>
+              </div>
+              <div id="tutor-chat-log" style="max-height:240px; overflow-y:auto; padding:0.65rem; background:var(--bg-input); border:1px solid var(--border-subtle); border-radius:8px; margin-bottom:0.6rem; font-size:0.86rem;">
+                <div style="color:var(--text-muted);">Ask a question, test your reasoning, or ask the tutor to quiz you from this bundle's notes.</div>
+              </div>
+              <form id="form-tutor" style="display:flex; gap:0.5rem;">
+                <input id="tutor-input" type="text" class="form-input" placeholder="Ask about a topic or paste your reasoning to check for flaws..." required>
+                <button type="submit" class="btn btn-primary btn-sm">Ask AI</button>
+              </form>
             </div>
-            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">
-              Interleaves flashcards and diagnostic questions across multiple topics in this bundle to strengthen discrimination and exam readiness.
-            </p>
-            <div id="interleaved-player">
-              <p style="color: var(--text-muted); font-size: 0.88rem;">Click "Start Mixed Drill" to mix recall prompts across your topics.</p>
+
+            <div class="glass-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+                <h2 style="font-size: 1.15rem;">Deliberate Practice &amp; Interleaved Drills</h2>
+                <button id="btn-start-interleaved" type="button" class="btn btn-primary btn-sm">Start Mixed Drill</button>
+              </div>
+              <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.75rem;">
+                Interleaves flashcards and diagnostic questions across topics, plus AI-graded short answers.
+              </p>
+              <div id="interleaved-player" style="margin-bottom: 1rem;">
+                <p style="color: var(--text-muted); font-size: 0.88rem;">Click "Start Mixed Drill" to mix recall prompts across your topics.</p>
+              </div>
+
+              <div style="padding-top:0.85rem; border-top:1px solid var(--border-subtle);">
+                <div style="font-weight:600; font-size:0.9rem; margin-bottom:0.5rem;">Free-Text Short Answer Grader</div>
+                <form id="form-short-answer" style="display:flex; flex-direction:column; gap:0.45rem;">
+                  <select id="short-answer-topic-select" class="form-select"></select>
+                  <input id="short-answer-question" type="text" class="form-input" placeholder="Prompt (or leave blank to explain the topic mechanism)">
+                  <textarea id="short-answer-input" class="form-textarea" rows="3" placeholder="Write your answer in full sentences..." required></textarea>
+                  <button type="submit" class="btn btn-secondary btn-sm" style="align-self:flex-start;">Grade Answer with AI</button>
+                </form>
+                <div id="short-answer-feedback" class="ws-output-box" style="display:none;"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -721,10 +753,14 @@
           <h1>🗂️ Spaced Repetition Flashcards</h1>
           <p style="color: var(--text-secondary);">Master complex scientific mechanisms and mnemonics with SuperMemo SM-2 interval scheduling.</p>
         </div>
-        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-          <button id="btn-new-flashcard" class="btn btn-outline-cyan btn-sm">➕ Create Flashcard</button>
-          <button class="btn btn-primary btn-sm" onclick="Flashcards.startStudySession(true)">⚡ Study Due (<span id="fc-due-badge-count">0</span>)</button>
-          <button class="btn btn-secondary btn-sm" onclick="Flashcards.startStudySession(false)">📖 Study All (<span id="fc-total-badge-count">0</span>)</button>
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
+          <select id="fc-scheduler-select" class="form-select btn-sm" style="width: auto;" title="Spaced Repetition Algorithm">
+            <option value="fsrs">Scheduler: FSRS-6</option>
+            <option value="sm2">Scheduler: SM-2</option>
+          </select>
+          <button id="btn-new-flashcard" class="btn btn-outline-cyan btn-sm">+ Create Flashcard</button>
+          <button class="btn btn-primary btn-sm" onclick="Flashcards.startStudySession(true)">Study Due (<span id="fc-due-badge-count">0</span>)</button>
+          <button class="btn btn-secondary btn-sm" onclick="Flashcards.startStudySession(false)">Study All (<span id="fc-total-badge-count">0</span>)</button>
         </div>
       </div>
 
@@ -741,7 +777,7 @@
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
           <button class="btn btn-secondary btn-sm" onclick="App.navigateTo('flashcards')">← Back to Decks</button>
           <span id="study-step-indicator" style="font-weight: 700; color: var(--accent-secondary); font-size: 0.9rem;">Card 1 of 5</span>
-          <span class="tag-badge cyan">🧠 SM-2 Spaced Recall</span>
+          <span id="study-scheduler-badge" class="tag-badge cyan">FSRS-6 Adaptive Recall</span>
         </div>
 
         <div class="quiz-progress-bar-container">
@@ -1088,10 +1124,12 @@
 
           <div style="margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border-subtle);">
             <label class="form-label" style="font-size: 0.85rem;">Or Generate 3D Model from Text / Reference Image</label>
-            <div style="display: grid; grid-template-columns: 1.4fr 1fr auto; gap: 0.5rem; align-items: center;">
-              <input type="text" id="gen-3d-prompt" class="form-input" placeholder="e.g. DNA Helix, Atom Orbit, Crystal...">
+            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+              <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <input type="text" id="gen-3d-prompt" class="form-input" style="flex: 1; min-width: 200px;" placeholder="e.g. DNA Helix, Atom Orbit, Crystal...">
+                <button type="button" id="btn-generate-3d" class="btn btn-secondary btn-sm">Generate 3D</button>
+              </div>
               <input type="file" id="gen-3d-image" class="form-input" accept=".png,.jpg,.jpeg,.webp" style="padding: 0.35rem 0.5rem;">
-              <button type="button" id="btn-generate-3d" class="btn btn-secondary btn-sm">Generate 3D</button>
             </div>
           </div>
 
@@ -1436,13 +1474,16 @@
         </div>
         <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 0.6rem;">
           <div class="form-group">
-            <label class="form-label" for="ai-ollama-url">Local Ollama URL (Zero API Key)</label>
-            <input id="ai-ollama-url" type="text" class="form-input" placeholder="http://localhost:11434">
+            <label class="form-label" for="ai-ollama-url">Local Ollama URL (Auto-detected if running)</label>
+            <input id="ai-ollama-url" type="text" class="form-input" placeholder="http://127.0.0.1:11434">
           </div>
           <div class="form-group">
             <label class="form-label" for="ai-ollama-model">Ollama Model</label>
-            <input id="ai-ollama-model" type="text" class="form-input" placeholder="llama3.2">
+            <input id="ai-ollama-model" type="text" class="form-input" placeholder="qwen2.5:7b">
           </div>
+        </div>
+        <div id="ai-ollama-hint" style="font-size:0.8rem; color:var(--text-secondary); background:var(--bg-input); border:1px solid var(--border-subtle); border-radius:6px; padding:0.55rem 0.7rem; margin-bottom:0.75rem;">
+          Checking local Ollama server...
         </div>
         <div class="form-group">
           <label class="form-label" for="ai-hf-space">Optional 3D Space Endpoint (Image/Text-to-3D)</label>

@@ -60,6 +60,30 @@ const Workspace = {
       btn.addEventListener("click", () => this.explainActiveNode(btn.getAttribute("data-explain-level")));
     });
 
+    // Auto-organize notes into Knowledge Graph topics
+    const autoOrgBtn = document.getElementById("btn-ws-auto-organize");
+    if (autoOrgBtn) {
+      autoOrgBtn.addEventListener("click", () => this.autoOrganizeCurrentNote());
+    }
+
+    // AI Study Tutor chat form
+    const tutorForm = document.getElementById("form-tutor");
+    if (tutorForm) {
+      tutorForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        await this.askTutor();
+      });
+    }
+
+    // Free-text Short Answer Grader
+    const saForm = document.getElementById("form-short-answer");
+    if (saForm) {
+      saForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        await this.gradeShortAnswer();
+      });
+    }
+
     // Jump to Feynman with selected topic
     const toFeynmanBtn = document.getElementById("btn-ws-to-feynman");
     if (toFeynmanBtn) {
@@ -546,22 +570,23 @@ const Workspace = {
 
   populateTopicSelectors() {
     const topics = this.nodes;
+    const opts = topics.map(n => `<option value="${n.id}">${this.escapeHtml(n.title)} (${n.nodeType})</option>`).join("");
     const feynSel = document.getElementById("feynman-topic-select");
-    if (feynSel) {
-      feynSel.innerHTML = topics.map(n => `<option value="${n.id}">${this.escapeHtml(n.title)} (${n.nodeType})</option>`).join("");
-    }
+    if (feynSel) feynSel.innerHTML = opts;
+    const saSel = document.getElementById("short-answer-topic-select");
+    if (saSel) saSel.innerHTML = opts;
     const srcSel = document.getElementById("ws-edge-source");
     const tgtSel = document.getElementById("ws-edge-target");
     if (srcSel && tgtSel) {
-      const opts = topics.map(n => `<option value="${n.id}">${this.escapeHtml(n.title)}</option>`).join("");
-      srcSel.innerHTML = opts;
-      tgtSel.innerHTML = opts;
+      const plainOpts = topics.map(n => `<option value="${n.id}">${this.escapeHtml(n.title)}</option>`).join("");
+      srcSel.innerHTML = plainOpts;
+      tgtSel.innerHTML = plainOpts;
       if (topics.length > 1) tgtSel.selectedIndex = 1;
     }
   },
 
-  // ── Knowledge Graph & Mind Map (Clean Interactive SVG) ─────────────────────
-  async loadAndRenderGraph() {
+  // ── Knowledge Graph & Mind Map (Force-Directed + Hierarchical SVG) ─────────
+  async loadAndRenderGraph(highlightPathIds = null) {
     if (!this.currentBundle) return;
     const container = document.getElementById("ws-graph-canvas");
     if (!container) return;
@@ -569,9 +594,10 @@ const Workspace = {
     try {
       const res = await API.getBundleGraph(this.currentBundle.id);
       const nodes = res.nodes || [];
+      this.graphEdgesCache = res.edges || [];
       const edges = this.graphMode === "mindmap"
-        ? (res.edges || []).filter(e => e.isHierarchy)
-        : (res.edges || []);
+        ? this.graphEdgesCache.filter(e => e.isHierarchy)
+        : this.graphEdgesCache;
 
       if (nodes.length === 0) {
         container.innerHTML = `<p style="padding: 2rem; text-align: center; color: var(--text-muted);">Add topics or import notes to visualize your Knowledge Graph.</p>`;
@@ -583,7 +609,6 @@ const Workspace = {
       const positions = new Map();
 
       if (this.graphMode === "mindmap") {
-        // Layered top-down / left-right hierarchical layout
         const depthMap = new Map();
         const getDepth = (n) => {
           if (depthMap.has(n.id)) return depthMap.get(n.id);
@@ -605,26 +630,64 @@ const Workspace = {
           const y = 55 + (d / Math.max(1, maxD)) * (height - 110);
           arr.forEach((n, idx) => {
             const x = ((idx + 1) / (arr.length + 1)) * width;
-            positions.set(n.id, { x, y });
+            positions.set(n.id, { x, y, vx: 0, vy: 0 });
           });
         });
       } else {
-        // Radial concept-map layout
-        const cx = width / 2;
-        const cy = height / 2;
+        // 2D Force-Directed Layout (repulsion + spring attraction + center gravity)
+        const cx = width / 2, cy = height / 2;
         nodes.forEach((n, i) => {
-          if (i === 0 && nodes.length > 2) {
-            positions.set(n.id, { x: cx, y: cy });
-          } else {
-            const angle = ((i) / Math.max(1, nodes.length)) * Math.PI * 2;
-            const rx = 280;
-            const ry = 145;
-            positions.set(n.id, {
-              x: cx + Math.cos(angle) * rx,
-              y: cy + Math.sin(angle) * ry
-            });
-          }
+          const angle = (i / Math.max(1, nodes.length)) * Math.PI * 2;
+          const r = i === 0 ? 10 : 150;
+          positions.set(n.id, {
+            x: cx + Math.cos(angle) * r,
+            y: cy + Math.sin(angle) * r,
+            vx: 0,
+            vy: 0
+          });
         });
+
+        for (let iter = 0; iter < 65; iter++) {
+          // Pairwise repulsion
+          for (let i = 0; i < nodes.length; i++) {
+            for (let j = i + 1; j < nodes.length; j++) {
+              const a = positions.get(nodes[i].id);
+              const b = positions.get(nodes[j].id);
+              let dx = b.x - a.x;
+              let dy = b.y - a.y;
+              const distSq = Math.max(120, dx * dx + dy * dy);
+              const dist = Math.sqrt(distSq);
+              const force = 3200 / distSq;
+              const fx = (dx / dist) * force;
+              const fy = (dy / dist) * force;
+              a.vx -= fx; a.vy -= fy;
+              b.vx += fx; b.vy += fy;
+            }
+          }
+          // Spring attraction along edges
+          edges.forEach(e => {
+            const a = positions.get(e.sourceNodeId);
+            const b = positions.get(e.targetNodeId);
+            if (!a || !b) return;
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const dist = Math.max(1, Math.hypot(dx, dy));
+            const targetLen = e.isHierarchy ? 110 : 145;
+            const spring = (dist - targetLen) * 0.04;
+            const fx = (dx / dist) * spring;
+            const fy = (dy / dist) * spring;
+            a.vx += fx; a.vy += fy;
+            b.vx -= fx; b.vy -= fy;
+          });
+          // Center gravity + damping + bounds
+          nodes.forEach(n => {
+            const p = positions.get(n.id);
+            p.vx = (p.vx + (cx - p.x) * 0.015) * 0.72;
+            p.vy = (p.vy + (cy - p.y) * 0.015) * 0.72;
+            p.x = Math.max(58, Math.min(width - 58, p.x + p.vx));
+            p.y = Math.max(46, Math.min(height - 54, p.y + p.vy));
+          });
+        }
       }
 
       const colorByStatus = {
@@ -637,23 +700,31 @@ const Workspace = {
         const s = positions.get(e.sourceNodeId);
         const t = positions.get(e.targetNodeId);
         if (!s || !t) return "";
+        const dx = t.x - s.x, dy = t.y - s.y;
+        const dist = Math.max(1, Math.hypot(dx, dy));
+        const endOffset = 20;
+        const x2 = t.x - (dx / dist) * endOffset;
+        const y2 = t.y - (dy / dist) * endOffset;
         const mx = (s.x + t.x) / 2;
         const my = (s.y + t.y) / 2;
+        const isPath = highlightPathIds && highlightPathIds.has(e.sourceNodeId) && highlightPathIds.has(e.targetNodeId);
         return `
-          <line x1="${s.x}" y1="${s.y}" x2="${t.x}" y2="${t.y}"
-            stroke="${e.isHierarchy ? "#475569" : "#94a3b8"}"
-            stroke-width="${e.isHierarchy ? 1.5 : 2}"
-            stroke-dasharray="${e.isHierarchy ? "4 3" : "none"}" />
-          ${!e.isHierarchy ? `<text x="${mx}" y="${my - 4}" text-anchor="middle" fill="#94a3b8" font-size="10">${this.escapeHtml(e.label || e.relation)}</text>` : ""}
+          <line x1="${s.x}" y1="${s.y}" x2="${x2}" y2="${y2}"
+            stroke="${isPath ? "#60a5fa" : (e.isHierarchy ? "#475569" : "#94a3b8")}"
+            stroke-width="${isPath ? 2.8 : (e.isHierarchy ? 1.5 : 2)}"
+            stroke-dasharray="${e.isHierarchy ? "4 3" : "none"}"
+            ${!e.isHierarchy ? 'marker-end="url(#kg-arrow)"' : ""} />
+          ${!e.isHierarchy ? `<text x="${mx}" y="${my - 5}" text-anchor="middle" fill="#94a3b8" font-size="10">${this.escapeHtml(e.label || e.relation)}</text>` : ""}
         `;
       }).join("");
 
       const nodeSvg = nodes.map(n => {
         const pos = positions.get(n.id);
         const fill = colorByStatus[n.status] || "#475569";
+        const isHighlighted = !highlightPathIds || highlightPathIds.has(n.id);
         const short = n.label.length > 20 ? n.label.slice(0, 19) + "…" : n.label;
         return `
-          <g class="kg-node" style="cursor:pointer;" onclick="Workspace.inspectGraphNode('${n.id}')">
+          <g class="kg-node" style="cursor:pointer; opacity:${isHighlighted ? 1 : 0.35};" onclick="Workspace.inspectGraphNode('${n.id}')">
             <circle cx="${pos.x}" cy="${pos.y}" r="${n.nodeType === "subject" ? 22 : 16}"
               fill="#1e293b" stroke="${fill}" stroke-width="${n.hasDueReview ? 3.5 : 2.5}" />
             <text x="${pos.x}" y="${pos.y + 4}" text-anchor="middle" fill="#e2e8f0" font-size="10" font-weight="600">${n.masteryScore}%</text>
@@ -664,6 +735,11 @@ const Workspace = {
 
       container.innerHTML = `
         <svg viewBox="0 0 ${width} ${height}" style="width:100%; height:auto; max-height:440px; display:block;">
+          <defs>
+            <marker id="kg-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8" />
+            </marker>
+          </defs>
           ${edgeSvg}
           ${nodeSvg}
         </svg>
@@ -673,10 +749,27 @@ const Workspace = {
     }
   },
 
+  highlightPrerequisitePath(targetNodeId) {
+    const visited = new Set([targetNodeId]);
+    const queue = [targetNodeId];
+    const edges = this.graphEdgesCache || [];
+    while (queue.length) {
+      const cur = queue.shift();
+      edges.forEach(e => {
+        if (e.targetNodeId === cur && !visited.has(e.sourceNodeId)) {
+          visited.add(e.sourceNodeId);
+          queue.push(e.sourceNodeId);
+        }
+      });
+    }
+    this.loadAndRenderGraph(visited);
+  },
+
   inspectGraphNode(nodeId) {
     const node = this.nodes.find(n => n.id === nodeId);
     const panel = document.getElementById("ws-graph-inspector");
     if (!node || !panel) return;
+    const connected = (this.graphEdgesCache || []).filter(e => !e.isHierarchy && (e.sourceNodeId === nodeId || e.targetNodeId === nodeId));
     panel.innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
         <div>
@@ -684,12 +777,35 @@ const Workspace = {
           <span class="tag-badge" style="margin-left:0.5rem;">${node.nodeType} • ${node.masteryScore || 0}% Mastery</span>
           <div style="font-size:0.85rem; color:var(--text-secondary); margin-top:0.25rem;">${this.escapeHtml(node.summary || "")}</div>
         </div>
-        <div style="display:flex; gap:0.5rem;">
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button class="btn btn-sm btn-secondary" onclick="Workspace.highlightPrerequisitePath('${node.id}')">Trace Prerequisites</button>
+          <button class="btn btn-sm btn-secondary" onclick="Workspace.loadAndRenderGraph(null)">Reset Highlight</button>
           <button class="btn btn-sm btn-secondary" onclick="Workspace.switchTab('notes'); Workspace.selectNode('${node.id}')">Open Notes</button>
           <button class="btn btn-sm btn-primary" onclick="Workspace.launchRecommendedFeynman('${node.id}')">Feynman Check</button>
         </div>
       </div>
+      ${connected.length ? `
+        <div style="margin-top:0.6rem; padding-top:0.5rem; border-top:1px solid var(--border-subtle); display:flex; gap:0.4rem; flex-wrap:wrap;">
+          ${connected.map(e => `
+            <span class="tag-badge">
+              ${this.escapeHtml(e.label || e.relation)}
+              <button type="button" style="background:none; border:none; color:var(--danger); cursor:pointer; margin-left:0.3rem;" onclick="Workspace.deleteEdge('${e.id}')">×</button>
+            </span>
+          `).join("")}
+        </div>
+      ` : ""}
     `;
+  },
+
+  async deleteEdge(edgeId) {
+    if (!this.currentBundle) return;
+    try {
+      await API.deleteGraphEdge(this.currentBundle.id, edgeId);
+      await this.loadAndRenderGraph();
+      App.showToast("Link removed.", "info");
+    } catch (err) {
+      App.showToast(err.message, "error");
+    }
   },
 
   async createEdgeFromForm() {
@@ -772,27 +888,58 @@ const Workspace = {
       });
       const s = res.session;
       if (out) {
+        const delta = Number(s.masteryDelta || 0);
+        const deltaStr = delta > 0 ? `+${delta}%` : `${delta}%`;
+        const verdictColor = s.passed ? "var(--success)" : "var(--danger)";
+        const verdictLabel = s.passed ? "PASSED" : "NEEDS CORRECTION";
+        const errorsHtml = (s.factualErrors || []).length
+          ? `<div style="margin:0.65rem 0; padding:0.65rem; border:1px solid var(--danger); border-radius:6px; background:rgba(220,38,38,0.08);">
+              <strong style="color:var(--danger);">Factual Faults &amp; Contradictions Detected:</strong>
+              ${s.factualErrors.map(e => `
+                <div style="margin-top:0.45rem; font-size:0.84rem;">
+                  <div><span class="tag-badge">${this.escapeHtml(e.severity || "fault")}</span> <strong>Your claim:</strong> "${this.escapeHtml(e.studentClaim || "")}"</div>
+                  <div style="color:var(--text-secondary);"><strong>Why wrong:</strong> ${this.escapeHtml(e.whyWrong || "")}</div>
+                  <div style="color:var(--success);"><strong>Correction:</strong> ${this.escapeHtml(e.correction || "")}</div>
+                </div>
+              `).join("")}
+            </div>`
+          : "";
+
         out.innerHTML = `
+          ${s.aiRequiredNotice ? `<div style="margin-bottom:0.65rem; padding:0.55rem 0.7rem; border:1px solid var(--warning); border-radius:6px; font-size:0.82rem; color:var(--warning);">${this.escapeHtml(s.aiRequiredNotice)}</div>` : ""}
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
-            <strong>Feynman Diagnosis (+${res.xpAwarded} XP)</strong>
-            <div style="display:flex; gap:0.5rem;">
+            <div style="display:flex; align-items:center; gap:0.5rem;">
+              <strong style="color:${verdictColor};">${verdictLabel}</strong>
+              <span class="tag-badge">${s.provider}</span>
+              <span class="tag-badge">Mastery: ${s.masteryBefore}% → ${s.masteryAfter}% (${deltaStr})</span>
+              ${res.xpAwarded > 0 ? `<span class="tag-badge">+${res.xpAwarded} XP</span>` : ""}
+            </div>
+            <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+              <span class="tag-badge">Accuracy: ${s.accuracyScore ?? s.overallScore}%</span>
               <span class="tag-badge">Clarity: ${s.clarityScore}%</span>
               <span class="tag-badge">Completeness: ${s.completenessScore}%</span>
-              <span class="tag-badge">Overall: ${s.overallScore}%</span>
             </div>
           </div>
           <p style="margin-bottom:0.75rem;">${this.escapeHtml(s.simplifiedFeedback)}</p>
-          ${(s.strengths || []).length ? `<div style="margin-bottom:0.5rem;"><strong>Strengths:</strong> ${s.strengths.map(x => this.escapeHtml(x)).join(" ")}</div>` : ""}
-          ${(s.missingConcepts || []).length ? `<div style="margin-bottom:0.5rem;"><strong>Gaps to Fill:</strong><ul style="margin-left:1.2rem;">${s.missingConcepts.map(x => `<li>${this.escapeHtml(x)}</li>`).join("")}</ul></div>` : ""}
-          ${(s.jargonFlags || []).length ? `<div style="margin-bottom:0.5rem;"><strong>Unexplained Jargon:</strong><ul style="margin-left:1.2rem;">${s.jargonFlags.map(x => `<li>${this.escapeHtml(x)}</li>`).join("")}</ul></div>` : ""}
-          ${(s.misconceptions || []).length ? `<div style="margin-bottom:0.5rem;"><strong>Diagnostic Notes:</strong><ul style="margin-left:1.2rem;">${s.misconceptions.map(x => `<li>${this.escapeHtml(x)}</li>`).join("")}</ul></div>` : ""}
+          ${errorsHtml}
+          ${(s.causalGaps || []).length ? `<div style="margin-bottom:0.5rem;"><strong>Causal Gaps:</strong><ul style="margin-left:1.2rem;">${s.causalGaps.map(x => `<li>${this.escapeHtml(x)}</li>`).join("")}</ul></div>` : ""}
+          ${(s.strengths || []).length ? `<div style="margin-bottom:0.5rem;"><strong>Accurate Points:</strong> ${s.strengths.map(x => this.escapeHtml(x)).join(" ")}</div>` : ""}
+          ${(s.missingConcepts || []).length ? `<div style="margin-bottom:0.5rem;"><strong>Missing Concepts:</strong><ul style="margin-left:1.2rem;">${s.missingConcepts.map(x => `<li>${this.escapeHtml(x)}</li>`).join("")}</ul></div>` : ""}
+          ${(s.jargonFlags || []).length ? `<div style="margin-bottom:0.5rem;"><strong>Unexplained Jargon:</strong><ul style="margin-left:1.2rem;">${s.jargonFlags.map(x => `<li>${this.escapeHtml(typeof x === "string" ? x : `${x.term}: ${x.issue}`)}</li>`).join("")}</ul></div>` : ""}
+          ${(s.socraticFollowUps || []).length ? `
+            <div style="margin:0.65rem 0; padding:0.65rem; background:var(--bg-secondary); border:1px solid var(--border-subtle); border-radius:6px;">
+              <strong>Socratic Follow-Up Questions:</strong>
+              <ul style="margin-left:1.2rem; margin-top:0.25rem;">${s.socraticFollowUps.map(q => `<li>${this.escapeHtml(q)}</li>`).join("")}</ul>
+              <button type="button" class="btn btn-sm btn-secondary" style="margin-top:0.45rem;" onclick="document.getElementById('feynman-input').focus(); document.getElementById('feynman-input').value += '\\n\\nCorrection: '">Revise &amp; Fix Faults</button>
+            </div>
+          ` : ""}
           <div style="font-size:0.85rem; color:var(--text-secondary); margin-top:0.5rem;"><strong>Next Step:</strong> ${this.escapeHtml(s.suggestedNextStep)}</div>
         `;
       }
       await this.refreshNodes(topicId);
       await this.loadAdaptiveBanner();
       await this.loadFeynmanHistory();
-      App.showToast(`Feynman check complete (+${res.xpAwarded} XP)`, "success");
+      App.showToast(s.passed ? `Feynman passed! (+${res.xpAwarded} XP)` : "Faults/gaps detected — see feedback and revise.", s.passed ? "success" : "warning");
     } catch (err) {
       if (out) out.innerHTML = `<p style="color:var(--danger);">${this.escapeHtml(err.message)}</p>`;
     }
@@ -874,7 +1021,11 @@ const Workspace = {
     if (item.itemType === "mcq") {
       container.innerHTML = `
         <div style="padding:1rem; border:1px solid var(--border-subtle); border-radius:8px;">
-          <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:0.4rem;">${progress} • Interleaved MCQ</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+            <span style="font-size:0.8rem; color:var(--text-muted);">${progress} • Interleaved MCQ</span>
+            ${item.hint ? `<button type="button" class="btn btn-sm btn-secondary" onclick="document.getElementById('interleaved-hint-box').style.display='block'">Show Hint</button>` : ""}
+          </div>
+          <div id="interleaved-hint-box" style="display:none; font-size:0.82rem; color:var(--accent-secondary); margin-bottom:0.6rem;">Hint: ${this.escapeHtml(item.hint || "")}</div>
           <div style="font-weight:600; margin-bottom:0.75rem;">${this.escapeHtml(item.prompt)}</div>
           <div style="display:flex; flex-direction:column; gap:0.4rem;">
             ${item.options.map((opt, i) => `
@@ -887,7 +1038,11 @@ const Workspace = {
     } else {
       container.innerHTML = `
         <div style="padding:1rem; border:1px solid var(--border-subtle); border-radius:8px;">
-          <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:0.4rem;">${progress} • Active Recall Prompt</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+            <span style="font-size:0.8rem; color:var(--text-muted);">${progress} • Active Recall Prompt</span>
+            ${item.hint ? `<button type="button" class="btn btn-sm btn-secondary" onclick="document.getElementById('interleaved-hint-box').style.display='block'">Show Hint</button>` : ""}
+          </div>
+          <div id="interleaved-hint-box" style="display:none; font-size:0.82rem; color:var(--accent-secondary); margin-bottom:0.6rem;">Hint: ${this.escapeHtml(item.hint || "")}</div>
           <div style="font-weight:600; margin-bottom:0.75rem;">${this.escapeHtml(item.prompt)}</div>
           <button class="btn btn-sm btn-secondary" onclick="document.getElementById('interleaved-reveal').style.display='block'">Reveal Answer</button>
           <div id="interleaved-reveal" style="display:none; margin-top:0.75rem; padding-top:0.75rem; border-top:1px solid var(--border-subtle);">
@@ -922,6 +1077,98 @@ const Workspace = {
     if (wasCorrect) this.interleavedCorrect++;
     this.interleavedIdx++;
     this.renderInterleavedItem();
+  },
+
+  // ── AI Study Tutor, Short-Answer Grader & Auto-Organize ───────────────────
+  async askTutor() {
+    if (!this.currentBundle) return;
+    const input = document.getElementById("tutor-input");
+    const mode = document.getElementById("tutor-mode-select")?.value || "explain";
+    const log = document.getElementById("tutor-chat-log");
+    const q = input?.value.trim();
+    if (!q || !log) return;
+
+    if (!this.tutorHistory) this.tutorHistory = [];
+    this.tutorHistory.push({ role: "user", content: q });
+    input.value = "";
+
+    log.innerHTML += `<div style="margin-bottom:0.55rem;"><strong>You:</strong> ${this.escapeHtml(q)}</div>`;
+    const pendingId = `tutor_pend_${Date.now()}`;
+    log.innerHTML += `<div id="${pendingId}" style="margin-bottom:0.55rem; color:var(--text-muted);">Thinking...</div>`;
+    log.scrollTop = log.scrollHeight;
+
+    try {
+      const res = await API.askTutor({
+        bundleId: this.currentBundle.id,
+        question: q,
+        mode,
+        history: this.tutorHistory.slice(-6)
+      });
+      this.tutorHistory.push({ role: "assistant", content: res.reply });
+      const pend = document.getElementById(pendingId);
+      const citeHtml = (res.citedTopics || []).length
+        ? `<div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.2rem;">Sources: ${res.citedTopics.map(t => this.escapeHtml(t.title)).join(", ")} • ${res.provider}</div>`
+        : "";
+      if (pend) {
+        pend.style.color = "var(--text-primary)";
+        pend.innerHTML = `<strong>Tutor:</strong> ${this.escapeHtml(res.reply).replace(/\n/g, "<br>")}${citeHtml}`;
+      }
+      log.scrollTop = log.scrollHeight;
+    } catch (err) {
+      const pend = document.getElementById(pendingId);
+      if (pend) pend.innerHTML = `<span style="color:var(--danger);">${this.escapeHtml(err.message)}</span>`;
+    }
+  },
+
+  async gradeShortAnswer() {
+    if (!this.currentBundle) return;
+    const topicId = document.getElementById("short-answer-topic-select")?.value;
+    const question = document.getElementById("short-answer-question")?.value.trim();
+    const answer = document.getElementById("short-answer-input")?.value.trim();
+    const out = document.getElementById("short-answer-feedback");
+    if (!answer || !out) return;
+
+    out.style.display = "block";
+    out.innerHTML = `<span style="color:var(--text-muted);">Grading your answer...</span>`;
+
+    try {
+      const res = await API.gradeShortAnswer({ topicId, question, answer });
+      out.innerHTML = `
+        <div style="display:flex; justify-content:space-between; margin-bottom:0.4rem;">
+          <strong style="color:${res.passed ? "var(--success)" : "var(--danger)"};">${res.passed ? "PASSED" : "NEEDS WORK"} (${res.score}%)</strong>
+          <span class="tag-badge">Mastery: ${res.masteryAfter}% • ${res.provider}</span>
+        </div>
+        ${res.fault ? `<div style="color:var(--danger); margin-bottom:0.35rem;"><strong>Fault:</strong> ${this.escapeHtml(res.fault)}</div>` : ""}
+        <div style="margin-bottom:0.35rem;">${this.escapeHtml(res.feedback)}</div>
+        ${res.idealAnswer ? `<div style="font-size:0.82rem; color:var(--text-secondary);"><strong>Ideal Answer:</strong> ${this.escapeHtml(res.idealAnswer)}</div>` : ""}
+      `;
+      await this.refreshNodes(topicId);
+    } catch (err) {
+      out.innerHTML = `<span style="color:var(--danger);">${this.escapeHtml(err.message)}</span>`;
+    }
+  },
+
+  async autoOrganizeCurrentNote() {
+    if (!this.currentBundle) return;
+    const title = document.getElementById("ws-node-title-input")?.value.trim();
+    const text = document.getElementById("ws-node-markdown-input")?.value.trim();
+    if (!text) {
+      App.showToast("Write or import notes first to auto-split into topics & graph links.", "error");
+      return;
+    }
+    try {
+      App.showToast("Structuring notes into topics & Knowledge Graph...", "info");
+      const res = await API.autoOrganizeBundle({
+        bundleId: this.currentBundle.id,
+        nodeId: this.activeNodeId,
+        title,
+        text
+      });
+      await this.refreshNodes();
+      App.showToast(`Created ${res.createdTopicsCount} topics and ${res.createdEdgesCount} graph links (${res.provider}).`, "success");
+    } catch (err) {
+      App.showToast("Auto-organize failed: " + err.message, "error");
+    }
   },
 
   // ── Bundle Settings & Sharing ──────────────────────────────────────────────
